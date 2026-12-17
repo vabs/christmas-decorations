@@ -1,0 +1,199 @@
+/* Present Checkbox — an unwrapped box with its lid askew. Tick it and the lid
+   settles, a ribbon runs around it, and it ties itself into a bow.
+   A real <input type="checkbox"> drives it. No JavaScript. */
+
+.xm-present,
+.xm-present *,
+.xm-present *::before,
+.xm-present *::after { box-sizing: border-box; }
+
+.xm-present {
+  --xm-paper:   #c8102e;
+  --xm-paper-2: #8e0b21;
+  --xm-ribbon:  #f2c14e;
+  --xm-ribbon-2:#b8862a;
+
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block: 0.35rem;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+}
+
+.xm-present__input {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.xm-present__box {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px; height: 56px;
+  border-radius: 14px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  pointer-events: none;
+  transition: background 220ms ease, transform 200ms ease;
+}
+
+.xm-present__box svg { overflow: visible; }
+
+.xm-present:hover .xm-present__box { transform: translateY(-2px) rotate(2deg); }
+
+.xm-present__input:focus-visible + .xm-present__box {
+  outline: 3px solid #b87d00;
+  outline-offset: 3px;
+}
+
+.xm-present__input:checked + .xm-present__box {
+  background: color-mix(in srgb, var(--xm-ribbon) 14%, transparent);
+}
+
+/* --- The box ------------------------------------------------------------ */
+
+.xm-present__body,
+.xm-present__lid-top {
+  fill: var(--xm-paper);
+  stroke: var(--xm-paper-2);
+  stroke-width: 1.4;
+}
+.xm-present__lid-top { fill: color-mix(in srgb, var(--xm-paper) 88%, #fff); }
+
+/* Unwrapped: the lid sits crooked and a little open. */
+.xm-present__lid {
+  transform-box: view-box;
+  transform-origin: 9px 27px;
+  transform: translateY(-3px) rotate(-9deg);
+  transition: transform 220ms ease;
+}
+
+/* --- The ribbon --------------------------------------------------------- */
+
+.xm-present__ribbon {
+  fill: none;
+  stroke: var(--xm-ribbon);
+  stroke-width: 5;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 160ms ease;
+}
+
+.xm-present__bow { transform-box: view-box; transform-origin: 28px 18px; }
+
+.xm-present__loop,
+.xm-present__knot {
+  fill: var(--xm-ribbon);
+  stroke: var(--xm-ribbon-2);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.xm-present__tail {
+  fill: none;
+  stroke: var(--xm-ribbon);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.xm-present__loop,
+.xm-present__tail,
+.xm-present__knot {
+  transform-box: view-box;
+  transform-origin: 28px 18px;
+  transform: scale(0);
+  transition: transform 140ms ease;
+}
+
+/* --- Wrapping, in order: lid, ribbon around, ribbon over, bow. ----------
+   The delays live on the :checked rules only, so unticking unwraps at once. */
+
+.xm-present__input:checked + .xm-present__box .xm-present__lid {
+  transform: none;
+  transition: transform 260ms cubic-bezier(.3, 1.4, .5, 1);
+}
+
+.xm-present__input:checked + .xm-present__box .xm-present__ribbon {
+  stroke-dashoffset: 0;
+}
+.xm-present__input:checked + .xm-present__box .xm-present__ribbon--around {
+  transition: stroke-dashoffset 340ms ease-in-out 220ms;
+}
+.xm-present__input:checked + .xm-present__box .xm-present__ribbon--over {
+  transition: stroke-dashoffset 320ms ease-in-out 520ms;
+}
+
+.xm-present__input:checked + .xm-present__box .xm-present__tail {
+  transform: none;
+  transition: transform 220ms ease-out 820ms;
+}
+.xm-present__input:checked + .xm-present__box .xm-present__loop--l {
+  transform: none;
+  transition: transform 360ms cubic-bezier(.3, 1.7, .5, 1) 880ms;
+}
+.xm-present__input:checked + .xm-present__box .xm-present__loop--r {
+  transform: none;
+  transition: transform 360ms cubic-bezier(.3, 1.7, .5, 1) 960ms;
+}
+/* The knot pulls tight last, and the whole bow gives a satisfied tug. */
+.xm-present__input:checked + .xm-present__box .xm-present__knot {
+  transform: none;
+  transition: transform 260ms cubic-bezier(.3, 2, .5, 1) 1.08s;
+}
+.xm-present__input:checked + .xm-present__box .xm-present__bow {
+  animation: xm-present-tug 420ms ease-out 1.2s;
+}
+
+.xm-present__input:checked ~ .xm-present__label { font-weight: 600; }
+
+@keyframes xm-present-tug {
+  40% { transform: scale(1.14, 0.9); }
+  70% { transform: scale(0.96, 1.05); }
+}
+
+/* --- Reduced motion: the gift is simply wrapped. ------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-present__box,
+  .xm-present__lid,
+  .xm-present__ribbon,
+  .xm-present__loop,
+  .xm-present__tail,
+  .xm-present__knot,
+  .xm-present__input:checked + .xm-present__box .xm-present__lid,
+  .xm-present__input:checked + .xm-present__box .xm-present__ribbon--around,
+  .xm-present__input:checked + .xm-present__box .xm-present__ribbon--over,
+  .xm-present__input:checked + .xm-present__box .xm-present__tail,
+  .xm-present__input:checked + .xm-present__box .xm-present__loop--l,
+  .xm-present__input:checked + .xm-present__box .xm-present__loop--r,
+  .xm-present__input:checked + .xm-present__box .xm-present__knot {
+    transition-duration: 1ms;
+    transition-delay: 0ms;
+  }
+  .xm-present__input:checked + .xm-present__box .xm-present__bow { animation: none; }
+  .xm-present:hover .xm-present__box { transform: none; }
+}
+
+/* --- Forced colours (Windows High Contrast) ------------------------------
+   Backgrounds, gradients and shadows are all discarded in this mode, which
+   would leave the state drawn by .xm-present__box invisible. Hand the native
+   control back instead: less atmosphere, but the state is unambiguous. */
+
+@media (forced-colors: active) {
+  .xm-present__input {
+    position: static;
+    width: auto; height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+
+  .xm-present__box { display: none; }
+}

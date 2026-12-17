@@ -1,0 +1,164 @@
+/* Gingerbread Loader — placeholder blocks baked as gingerbread, with a line
+   of icing piping across them one after another while you wait.
+   No JavaScript.
+
+   The piping is a pair of transforms, not an animated width, so it stays on
+   the compositor even with several of these on a page. */
+
+.xm-gingerbread,
+.xm-gingerbread *,
+.xm-gingerbread *::before,
+.xm-gingerbread *::after { box-sizing: border-box; }
+
+.xm-gingerbread {
+  --xm-dough:   #b5651d;
+  --xm-dough-2: #8a4513;
+  --xm-icing:   #fffaf2;
+  --xm-candy:   #c8102e;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    "man  lines"
+    "tray tray";
+  gap: 1rem 1.1rem;
+  width: 22rem;
+  max-width: 100%;
+  padding: 1.1rem;
+  border-radius: 14px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  color: inherit;
+  font: inherit;
+}
+
+/* --- The gingerbread person ---------------------------------------------- */
+
+.xm-gingerbread__man {
+  grid-area: man;
+  overflow: visible;
+}
+
+.xm-gingerbread__dough {
+  fill: var(--xm-dough);
+  stroke: var(--xm-dough-2);
+  stroke-width: 1.5;
+}
+
+.xm-gingerbread__piping {
+  fill: none;
+  stroke: var(--xm-icing);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.xm-gingerbread__dot    { fill: var(--xm-icing); }
+.xm-gingerbread__button { fill: var(--xm-candy); stroke: var(--xm-icing); stroke-width: 0.8; }
+
+/* --- Baked bars ---------------------------------------------------------- */
+
+.xm-gingerbread__lines {
+  grid-area: lines;
+  display: grid;
+  align-content: center;
+  gap: 0.75rem;
+}
+
+.xm-gingerbread__tray {
+  grid-area: tray;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.xm-gingerbread__bar {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 14px;
+  border-radius: 5px;
+  background:
+    /* a few baked-in speckles */
+    radial-gradient(2px 2px at 18% 30%, rgba(60, 25, 5, 0.45), transparent 80%),
+    radial-gradient(2px 2px at 47% 70%, rgba(60, 25, 5, 0.4), transparent 80%),
+    radial-gradient(2px 2px at 81% 40%, rgba(60, 25, 5, 0.45), transparent 80%),
+    linear-gradient(180deg, color-mix(in srgb, var(--xm-dough) 85%, white), var(--xm-dough) 45%, var(--xm-dough-2));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--xm-dough-2) 70%, transparent);
+}
+
+.xm-gingerbread__bar--long  { width: 100%; }
+.xm-gingerbread__bar--mid   { width: 78%; }
+.xm-gingerbread__bar--short { width: 52%; }
+.xm-gingerbread__bar--wide  { width: 100%; height: 12px; }
+.xm-gingerbread__bar--wide + .xm-gingerbread__bar--wide { width: 84%; }
+
+/* --- The icing ----------------------------------------------------------- */
+
+/* The icing is revealed by two opposite slides: the window moves in from
+   the left while the squiggle inside it moves the other way by the same
+   amount, so the line appears to be piped in place, left to right, without
+   being squashed. */
+.xm-gingerbread__icing {
+  position: absolute;
+  left: 4px; right: 4px; top: 50%;
+  height: 8px;
+  margin-top: -4px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(-100%);
+  animation: xm-gingerbread-pipe 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* A wavy line of royal icing: two rows of half-rings, offset by half a
+   period, read as one continuous squiggle. */
+.xm-gingerbread__icing::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 100%, transparent 2.6px, var(--xm-icing) 2.8px 4.2px, transparent 4.4px) 0 0 / 10px 4px repeat-x,
+    radial-gradient(circle at 50% 0,    transparent 2.6px, var(--xm-icing) 2.8px 4.2px, transparent 4.4px) 5px 4px / 10px 4px repeat-x;
+  filter: drop-shadow(0 1px 0 rgba(70, 30, 5, 0.45));
+  transform: translateX(100%);
+  animation: xm-gingerbread-pipe-counter 3.6s ease-in-out infinite;
+  animation-delay: inherit;
+}
+
+/* The blob at the nozzle, leading the line. */
+.xm-gingerbread__icing::after {
+  content: "";
+  position: absolute;
+  top: 1px; right: 0;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--xm-icing);
+}
+
+/* One bar after another, top to bottom, like a single piping bag. */
+.xm-gingerbread__lines .xm-gingerbread__bar:nth-child(2) .xm-gingerbread__icing { animation-delay: 0.35s; }
+.xm-gingerbread__lines .xm-gingerbread__bar:nth-child(3) .xm-gingerbread__icing { animation-delay: 0.7s; }
+.xm-gingerbread__tray  .xm-gingerbread__bar:nth-child(1) .xm-gingerbread__icing { animation-delay: 1.05s; }
+.xm-gingerbread__tray  .xm-gingerbread__bar:nth-child(2) .xm-gingerbread__icing { animation-delay: 1.4s; }
+
+@keyframes xm-gingerbread-pipe {
+  0%        { opacity: 1; transform: translateX(-100%); }
+  22%       { opacity: 1; transform: translateX(0); }
+  70%       { opacity: 1; transform: translateX(0); }
+  85%, 100% { opacity: 0; transform: translateX(0); }
+}
+
+@keyframes xm-gingerbread-pipe-counter {
+  0%         { transform: translateX(100%); }
+  22%, 100%  { transform: translateX(0); }
+}
+
+/* --- Reduced motion: already iced, nothing moving. ----------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-gingerbread__icing,
+  .xm-gingerbread__icing::before {
+    animation: none;
+    transform: none;
+  }
+  .xm-gingerbread__icing { opacity: 0.85; }
+}

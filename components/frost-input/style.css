@@ -1,0 +1,161 @@
+/* Frost Input — frost has crept in from the corners of the field. Focus it and
+   the frost melts back, as if someone had breathed on the glass. No JavaScript. */
+
+.xm-frost-input,
+.xm-frost-input *,
+.xm-frost-input *::before,
+.xm-frost-input *::after { box-sizing: border-box; }
+
+.xm-frost-input {
+  --xm-frost:  #9fd3ff;
+  --xm-snow:   #f4f8ff;
+  --xm-accent: #5fb4f0;
+
+  display: inline-grid;
+  gap: 0.4rem;
+  color: inherit;
+  font: inherit;
+}
+
+.xm-frost-input__label {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* Not clipped itself: the focus outline has to sit outside the field. The
+   frost is clipped by its own pane instead. */
+.xm-frost-input__field {
+  position: relative;
+  display: block;
+}
+
+.xm-frost-input__input {
+  display: block;
+  width: 100%;
+  min-width: 15rem;
+  padding: 0.75rem 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--xm-frost) 45%, currentColor 25%);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--xm-frost) 10%, transparent);
+  color: inherit;
+  font: inherit;
+  transition: border-color 260ms ease, background 600ms ease, box-shadow 260ms ease;
+}
+
+.xm-frost-input__input::placeholder { color: inherit; opacity: 0.5; }
+
+.xm-frost-input__input:hover {
+  border-color: color-mix(in srgb, var(--xm-accent) 70%, currentColor);
+}
+
+/* The glass clears for everyone who focuses it; the gold ring is the
+   keyboard indicator and is not shared with hover. */
+.xm-frost-input__input:focus {
+  border-color: var(--xm-accent);
+  background: color-mix(in srgb, currentColor 4%, transparent);
+}
+
+.xm-frost-input__input:focus-visible {
+  outline: 3px solid #b87d00;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--xm-accent) 20%, transparent);
+}
+
+/* --- The frosted pane ---------------------------------------------------- */
+
+.xm-frost-input__pane {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.xm-frost-input__frost {
+  --xm-frost-at: 0 0;
+
+  position: absolute;
+  display: block;
+  line-height: 0;
+  /* The milky haze each fern grows out of, centred on its own corner. */
+  background: radial-gradient(circle at var(--xm-frost-at),
+    color-mix(in srgb, var(--xm-frost) 42%, transparent) 0%,
+    color-mix(in srgb, var(--xm-snow) 14%, transparent) 46%,
+    transparent 72%);
+  transform-origin: var(--xm-frost-at);
+  /* Creeping back after blur is slow, like real frost. */
+  transition: transform 2.4s cubic-bezier(.2, .7, .3, 1) 0.5s, opacity 2.4s ease 0.5s;
+}
+
+/* One fern drawing, grown from its own top-left. Each corner mirrors the
+   drawing (not the box), so the box stays pinned to its corner. */
+.xm-frost-input__frost--tl { top: 0;    left: 0; }
+.xm-frost-input__frost--tr { top: 0;    right: 0; --xm-frost-at: 100% 0; }
+.xm-frost-input__frost--bl { bottom: 0; left: 0;  --xm-frost-at: 0 100%; }
+.xm-frost-input__frost--br { bottom: 0; right: 0; --xm-frost-at: 100% 100%; }
+
+.xm-frost-input__frost--tr svg { transform: scaleX(-1); }
+.xm-frost-input__frost--bl svg { transform: scaleY(-1); }
+.xm-frost-input__frost--br svg { transform: scale(-1); }
+
+/* Ice reads light on a dark page and blue-grey on a light one. */
+.xm-frost-input__fern {
+  fill: none;
+  stroke: color-mix(in srgb, var(--xm-frost) 70%, currentColor);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+
+/* --- The melt ------------------------------------------------------------ */
+
+.xm-frost-input__field:focus-within .xm-frost-input__frost {
+  transform: scale(0.25);
+  opacity: 0;
+  transition: transform 900ms cubic-bezier(.3, .6, .4, 1), opacity 700ms ease;
+}
+.xm-frost-input__field:focus-within .xm-frost-input__frost--tr,
+.xm-frost-input__field:focus-within .xm-frost-input__frost--bl { transition-delay: 120ms; }
+
+/* A breath fogs the middle of the glass, once per focus, and clears. */
+.xm-frost-input__breath {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 14rem; height: 5rem;
+  margin: -2.5rem 0 0 -7rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side,
+    color-mix(in srgb, var(--xm-snow) 38%, transparent),
+    color-mix(in srgb, var(--xm-frost) 12%, transparent) 60%,
+    transparent);
+  opacity: 0;
+}
+
+.xm-frost-input__field:focus-within .xm-frost-input__breath {
+  animation: xm-frost-input-breath 1.1s ease-out;
+}
+
+@keyframes xm-frost-input-breath {
+  0%   { opacity: 0;   transform: scale(0.4); }
+  30%  { opacity: 0.9; transform: scale(0.9); }
+  100% { opacity: 0;   transform: scale(1.3); }
+}
+
+/* --- Reduced motion: the glass still clears, nothing drifts. ------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-frost-input__field:focus-within .xm-frost-input__breath { animation: none; }
+  .xm-frost-input__frost,
+  .xm-frost-input__field:focus-within .xm-frost-input__frost,
+  .xm-frost-input__input { transition-duration: 1ms; transition-delay: 0s; }
+  .xm-frost-input__field:focus-within .xm-frost-input__frost { transform: none; }
+}
+
+/* --- Forced colours: the frost is decoration, the field is native. ------- */
+
+@media (forced-colors: active) {
+  .xm-frost-input__pane { display: none; }
+}

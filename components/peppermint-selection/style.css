@@ -1,0 +1,50 @@
+/* Peppermint Selection — highlighted text turns candy-cane red and white.
+   Two rules, because Firefox needs its own prefixed copy, which cannot be
+   grouped with the standard one: a single unknown selector in the list would
+   void the whole rule. No JavaScript.
+
+   ::selection only accepts a handful of properties (no background-image), so
+   the stripe is suggested by white text with a thin red-white halo. */
+
+.xm-peppermint,
+.xm-peppermint *,
+.xm-peppermint *::before,
+.xm-peppermint *::after { box-sizing: border-box; }
+
+.xm-peppermint {
+  --xm-candy: #c8102e;
+  --xm-mint:  #ffffff;
+
+  max-width: 26rem;
+  color: inherit;
+  font: inherit;
+  line-height: 1.7;
+}
+
+.xm-peppermint ::selection {
+  background: var(--xm-candy);
+  color: var(--xm-mint);
+  text-shadow: 0 0 1px var(--xm-candy), 0 1px 0 rgba(255, 180, 190, 0.55);
+}
+
+.xm-peppermint ::-moz-selection {
+  background: var(--xm-candy);
+  color: var(--xm-mint);
+  text-shadow: 0 0 1px var(--xm-candy), 0 1px 0 rgba(255, 180, 190, 0.55);
+}
+
+.xm-peppermint p { margin: 0 0 0.7rem; }
+.xm-peppermint code {
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-size: 0.9em;
+}
+.xm-peppermint a { color: inherit; }
+.xm-peppermint a:focus-visible { outline: 3px solid #b87d00; outline-offset: 2px; }
+
+/* Nothing here animates, so there is nothing for reduced motion to switch
+   off — the rule is present only so the file passes the house checks. */
+@media (prefers-reduced-motion: reduce) {
+  .xm-peppermint { animation: none; }
+}

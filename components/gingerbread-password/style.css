@@ -1,0 +1,246 @@
+/* Gingerbread Password — a gingerbread man covers his eyes while the password
+   is hidden and peeks when you show it. A rejected value makes him crumble.
+   The crumbling is pure CSS (:user-invalid); the script flips the reveal and
+   announces the rejection. */
+
+.xm-gingerbread-pass,
+.xm-gingerbread-pass *,
+.xm-gingerbread-pass *::before,
+.xm-gingerbread-pass *::after { box-sizing: border-box; }
+
+.xm-gingerbread-pass {
+  --xm-dough:   #b5651d;
+  --xm-crust:   #7a3f12;
+  --xm-icing:   #f4f8ff;
+  --xm-gumdrop: #e23b3b;
+  --xm-reject:  #c8102e;
+  --xm-accent:  #1f7a4d;
+
+  display: inline-grid;
+  gap: 0.4rem;
+  color: inherit;
+  font: inherit;
+}
+
+.xm-gingerbread-pass__label {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.xm-gingerbread-pass__field {
+  position: relative;
+  display: block;
+}
+
+.xm-gingerbread-pass__input {
+  display: block;
+  width: 100%;
+  min-width: 17rem;
+  padding: 0.75rem 3.2rem 0.75rem 0.95rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0.06em;
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.xm-gingerbread-pass__input::placeholder { color: inherit; opacity: 0.45; letter-spacing: 0; }
+
+.xm-gingerbread-pass__input:hover { border-color: color-mix(in srgb, var(--xm-dough) 70%, currentColor); }
+
+.xm-gingerbread-pass__input:focus { border-color: var(--xm-dough); }
+
+.xm-gingerbread-pass__input:focus-visible {
+  outline: 3px solid #b87d00;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--xm-dough) 20%, transparent);
+}
+
+.xm-gingerbread-pass__hint { font-size: 0.74rem; opacity: 0.6; }
+
+.xm-gingerbread-pass__status {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--xm-reject) 75%, currentColor);
+}
+.xm-gingerbread-pass__status:empty { display: none; }
+
+/* --- The toggle ---------------------------------------------------------- */
+
+.xm-gingerbread-pass__toggle {
+  position: absolute;
+  top: 50%; right: 0.45rem;
+  display: grid;
+  place-items: center;
+  min-width: 2.2rem;
+  min-height: 2.2rem;
+  padding: 0.15rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.xm-gingerbread-pass__toggle:hover { background: color-mix(in srgb, var(--xm-dough) 14%, transparent); }
+.xm-gingerbread-pass__toggle:focus-visible { outline: 3px solid #b87d00; outline-offset: 2px; }
+
+/* --- The gingerbread man ------------------------------------------------- */
+
+/* The crumbs fall below the field, so nothing clips him. A thin rim in the
+   page's own ink keeps the biscuit from sinking into a brown page. */
+.xm-gingerbread-pass__man {
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 0.6px color-mix(in srgb, currentColor 70%, transparent));
+}
+
+.xm-gingerbread-pass__body { fill: var(--xm-dough); }
+
+.xm-gingerbread-pass__dough {
+  fill: none;
+  stroke: var(--xm-dough);
+  stroke-width: 3.8;
+  stroke-linecap: round;
+}
+
+/* The arms carry a baked edge while they are over his face, or they would
+   melt into his head. It goes when they drop, so no seam shows at the
+   shoulder. */
+.xm-gingerbread-pass__edge {
+  fill: none;
+  stroke: var(--xm-crust);
+  stroke-width: 5;
+  stroke-linecap: round;
+  transition: opacity 200ms ease;
+}
+.xm-gingerbread-pass__toggle[aria-pressed="true"] .xm-gingerbread-pass__edge { opacity: 0; }
+
+.xm-gingerbread-pass__eye { fill: var(--xm-icing); }
+
+.xm-gingerbread-pass__icing {
+  fill: none;
+  stroke: var(--xm-icing);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+
+.xm-gingerbread-pass__gumdrop { fill: var(--xm-gumdrop); }
+
+/* Arms pivot at the shoulder. Hidden password: both hands over his eyes. */
+.xm-gingerbread-pass__arm {
+  transform-box: view-box;
+  transform-origin: 10.5px 14.5px;
+  transform: rotate(133deg);
+  transition: transform 340ms cubic-bezier(.34, 1.4, .64, 1);
+}
+.xm-gingerbread-pass__arm--r {
+  transform-origin: 17.5px 14.5px;
+  transform: rotate(-133deg);
+}
+
+/* Shown: the hands come down and he has a good look. */
+.xm-gingerbread-pass__toggle[aria-pressed="true"] .xm-gingerbread-pass__arm { transform: rotate(0deg); }
+.xm-gingerbread-pass__toggle[aria-pressed="true"] .xm-gingerbread-pass__man {
+  animation: xm-gingerbread-peek 520ms ease-out;
+}
+
+@keyframes xm-gingerbread-peek {
+  0%   { transform: rotate(0deg); }
+  40%  { transform: rotate(-9deg) translateY(-1px); }
+  75%  { transform: rotate(4deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.xm-gingerbread-pass__crack {
+  fill: none;
+  stroke: var(--xm-crust);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+.xm-gingerbread-pass__leg,
+.xm-gingerbread-pass__crumb {
+  transform-box: fill-box;
+  transform-origin: top center;
+}
+
+.xm-gingerbread-pass__crumb { fill: var(--xm-dough); opacity: 0; }
+
+/* --- Rejected: he cracks, loses a leg and sheds crumbs ------------------- */
+
+/* :user-invalid only fires after the visitor has had a go, so he never
+   crumbles at someone who has not typed yet. */
+.xm-gingerbread-pass__input:user-invalid {
+  border-color: var(--xm-reject);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--xm-reject) 18%, transparent);
+  background: color-mix(in srgb, var(--xm-reject) 7%, transparent);
+}
+
+.xm-gingerbread-pass__input:user-invalid ~ .xm-gingerbread-pass__toggle .xm-gingerbread-pass__crack { opacity: 1; }
+
+.xm-gingerbread-pass__input:user-invalid ~ .xm-gingerbread-pass__toggle .xm-gingerbread-pass__leg--r {
+  animation: xm-gingerbread-drop 700ms cubic-bezier(.5, 0, .8, .4) forwards;
+}
+
+.xm-gingerbread-pass__input:user-invalid ~ .xm-gingerbread-pass__toggle .xm-gingerbread-pass__crumb {
+  animation: xm-gingerbread-crumb 900ms cubic-bezier(.4, 0, .9, .5) forwards;
+}
+.xm-gingerbread-pass__input:user-invalid ~ .xm-gingerbread-pass__toggle .xm-gingerbread-pass__crumb:nth-of-type(even) {
+  animation-delay: 120ms;
+  animation-duration: 1.1s;
+}
+
+.xm-gingerbread-pass__input:user-invalid ~ .xm-gingerbread-pass__toggle .xm-gingerbread-pass__man {
+  animation: xm-gingerbread-shake 380ms ease-in-out;
+}
+
+@keyframes xm-gingerbread-drop {
+  0%   { transform: none; opacity: 1; }
+  30%  { transform: translate(0.5px, 1px) rotate(12deg); opacity: 1; }
+  100% { transform: translate(3px, 18px) rotate(70deg); opacity: 0; }
+}
+
+@keyframes xm-gingerbread-crumb {
+  0%   { transform: translate(0, 0);     opacity: 1; }
+  100% { transform: translate(2px, 22px); opacity: 0; }
+}
+
+@keyframes xm-gingerbread-shake {
+  10%, 50% { transform: translateX(-1.5px) rotate(-4deg); }
+  30%, 70% { transform: translateX(1.5px)  rotate(4deg); }
+}
+
+/* --- Reduced motion: no falling crumbs, but he is still cracked and one leg
+       is still gone, so the rejection stays legible. -------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-gingerbread-pass__toggle[aria-pressed="true"] .xm-gingerbread-pass__man,
+  .xm-gingerbread-pass__input:user-invalid ~ .xm-gingerbread-pass__toggle .xm-gingerbread-pass__man,
+  .xm-gingerbread-pass__input:user-invalid ~ .xm-gingerbread-pass__toggle .xm-gingerbread-pass__crumb { animation: none; }
+  .xm-gingerbread-pass__input:user-invalid ~ .xm-gingerbread-pass__toggle .xm-gingerbread-pass__leg--r { animation: none; opacity: 0; }
+  .xm-gingerbread-pass__arm,
+  .xm-gingerbread-pass__edge,
+  .xm-gingerbread-pass__input { transition-duration: 1ms; }
+}
+
+/* --- Forced colours: draw him in system ink so the button stays visible. - */
+
+@media (forced-colors: active) {
+  .xm-gingerbread-pass__man { filter: none; }
+  .xm-gingerbread-pass__body { fill: ButtonText; }
+  .xm-gingerbread-pass__dough { stroke: ButtonText; }
+  .xm-gingerbread-pass__edge { stroke: ButtonFace; }
+  .xm-gingerbread-pass__eye,
+  .xm-gingerbread-pass__gumdrop { fill: ButtonFace; }
+  .xm-gingerbread-pass__icing,
+  .xm-gingerbread-pass__crack { stroke: ButtonFace; }
+  .xm-gingerbread-pass__toggle { border: 1px solid ButtonText; }
+}

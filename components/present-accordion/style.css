@@ -1,0 +1,172 @@
+/* Present Accordion — each panel is a wrapped present. Open one and the lid
+   lifts, the ribbon falls away and the contents come out.
+
+   Built on <details>/<summary>, so open and close, keyboard operation and
+   find-in-page all come from the browser. No JavaScript. */
+
+.xm-present-acc,
+.xm-present-acc *,
+.xm-present-acc *::before,
+.xm-present-acc *::after { box-sizing: border-box; }
+
+.xm-present-acc {
+  --xm-paper:   #c8102e;
+  --xm-paper-2: #8e0b22;
+  --xm-ribbon:  #f2c14e;
+  --xm-tag:     #fff6e8;
+  --xm-sparkle: #ffd84d;
+
+  display: grid;
+  gap: 0.5rem;
+  width: 26rem;
+  max-width: 100%;
+  color: inherit;
+  font: inherit;
+}
+
+.xm-present-acc__item {
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  overflow: hidden;
+}
+
+/* --- The wrapping -------------------------------------------------------- */
+
+.xm-present-acc__lid {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 0.9rem 0.8rem 2.6rem;
+  background:
+    /* a faint polka-dot paper */
+    radial-gradient(circle at 6px 6px, rgba(255, 255, 255, 0.12) 0 1.6px, transparent 2.2px) 0 0 / 14px 14px,
+    linear-gradient(160deg, var(--xm-paper), var(--xm-paper-2));
+  color: var(--xm-tag);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;                 /* kill the default triangle */
+  transition: filter 200ms ease;
+}
+.xm-present-acc__lid::-webkit-details-marker { display: none; }
+
+.xm-present-acc__lid:hover { filter: brightness(1.1); }
+
+.xm-present-acc__lid:focus-visible {
+  outline: 3px solid #b87d00;
+  outline-offset: -3px;
+}
+
+.xm-present-acc__name { flex: 1; }
+
+/* A ribbon down the left of the wrapping, tied in a little knot. When the
+   present is opened it slips off and falls out of sight. */
+.xm-present-acc__ribbon {
+  position: absolute;
+  left: 1rem; top: 0; bottom: 0;
+  width: 8px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--xm-ribbon) 70%, #000), var(--xm-ribbon) 40%, color-mix(in srgb, var(--xm-ribbon) 60%, #fff));
+  transform-origin: 50% 0;
+  transition: transform 460ms cubic-bezier(.5, 0, .8, .4), opacity 460ms ease;
+  pointer-events: none;
+}
+.xm-present-acc__ribbon::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 14px; height: 10px;
+  margin: -5px 0 0 -7px;
+  border-radius: 4px;
+  background: var(--xm-ribbon);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+}
+
+.xm-present-acc__item[open] .xm-present-acc__ribbon {
+  transform: translateY(110%) rotate(14deg);
+  opacity: 0;
+}
+
+/* The little gift on the right: the lid lifts off and tilts when open. */
+.xm-present-acc__box {
+  flex: none;
+  overflow: visible;
+  pointer-events: none;
+}
+.xm-present-acc__top {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  transition: transform 380ms cubic-bezier(.3, 1.5, .5, 1);
+}
+.xm-present-acc__lid:hover .xm-present-acc__top { transform: translateY(-1.5px); }
+.xm-present-acc__item[open] .xm-present-acc__top {
+  transform: translate(3px, -6px) rotate(18deg);
+}
+
+/* --- What comes out ------------------------------------------------------ */
+
+.xm-present-acc__body {
+  position: relative;
+  padding: 0.9rem 1rem 1rem 2.6rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.xm-present-acc__body p { margin: 0; opacity: 0.85; }
+
+.xm-present-acc__item[open] .xm-present-acc__body {
+  animation: xm-present-acc-rise 420ms cubic-bezier(.3, 1.3, .5, 1);
+}
+
+@keyframes xm-present-acc-rise {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* A gold sparkle that pops out of the box with the contents, then twinkles. */
+.xm-present-acc__sparkle {
+  position: absolute;
+  left: 0.95rem; top: 1.05rem;
+  width: 12px; height: 12px;
+  background: var(--xm-sparkle);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.xm-present-acc__item[open] .xm-present-acc__sparkle {
+  animation: xm-present-acc-pop 520ms cubic-bezier(.3, 1.6, .5, 1) 120ms both,
+             xm-present-acc-twinkle 2.6s ease-in-out 700ms infinite;
+}
+
+@keyframes xm-present-acc-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.2) rotate(-90deg); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes xm-present-acc-twinkle {
+  0%, 100% { opacity: 1;   transform: scale(1) rotate(0); }
+  50%      { opacity: 0.5; transform: scale(0.7) rotate(45deg); }
+}
+
+/* --- Reduced motion: presents open plainly, the sparkle just sits there. - */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-present-acc__lid,
+  .xm-present-acc__ribbon,
+  .xm-present-acc__top { transition-duration: 1ms; }
+  .xm-present-acc__item[open] .xm-present-acc__body { animation: none; }
+  .xm-present-acc__item[open] .xm-present-acc__sparkle { animation: none; opacity: 1; }
+}
+
+/* --- Forced colours: the paper is a background and is discarded, so give
+   each present an outline and hand the open state back to the browser's own
+   disclosure marker. ------------------------------------------------------ */
+
+@media (forced-colors: active) {
+  .xm-present-acc__item { border: 1px solid CanvasText; }
+  .xm-present-acc__lid { display: list-item; list-style: disclosure-closed inside; }
+  .xm-present-acc__item[open] .xm-present-acc__lid { list-style-type: disclosure-open; }
+  .xm-present-acc__box { display: none; }
+  .xm-present-acc__ribbon,
+  .xm-present-acc__sparkle { display: none; }
+}

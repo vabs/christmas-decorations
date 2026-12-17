@@ -1,0 +1,195 @@
+/* Lights Pagination — pages are bulbs on a drooping wire. The page you are on
+   glows, and the others flicker on as you hover.
+
+   Plain <nav> + <ol> + <a>, with aria-current="page" marking the page you are
+   on, so the lit bulb is never the only clue. No JavaScript. */
+
+.xm-lights-pager,
+.xm-lights-pager *,
+.xm-lights-pager *::before,
+.xm-lights-pager *::after { box-sizing: border-box; }
+
+.xm-lights-pager {
+  --xm-wire:   #1f5a3a;
+  --xm-socket: #0f3d2e;
+  --xm-red:    #ff4d4d;
+  --xm-green:  #3ddc84;
+  --xm-gold:   #ffd84d;
+  --xm-blue:   #6cc4ff;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  color: inherit;
+  font: inherit;
+}
+
+/* The wire itself: one long sagging curve behind the bulbs. */
+.xm-lights-pager__wire {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 12px 0.3rem 16px;       /* room for the sockets above and the sag below */
+  list-style: none;
+}
+.xm-lights-pager__wire::before {
+  content: "";
+  position: absolute;
+  left: -0.5rem; right: -0.5rem; top: 4px;
+  height: 14px;
+  border-bottom: 2px solid color-mix(in srgb, var(--xm-wire) 70%, currentColor);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  pointer-events: none;
+}
+
+/* Each bulb hangs a little lower towards the middle of the sag. */
+.xm-lights-pager__wire > li { transform: translateY(var(--xm-sag, 0)) rotate(var(--xm-tilt, 0)); }
+.xm-lights-pager__wire > li:nth-child(1) { --xm-sag: 5px;  --xm-tilt: 10deg; }
+.xm-lights-pager__wire > li:nth-child(2) { --xm-sag: 10px; --xm-tilt: 5deg; }
+.xm-lights-pager__wire > li:nth-child(3) { --xm-sag: 13px; --xm-tilt: 1deg; }
+.xm-lights-pager__wire > li:nth-child(4) { --xm-sag: 13px; --xm-tilt: -1deg; }
+.xm-lights-pager__wire > li:nth-child(5) { --xm-sag: 10px; --xm-tilt: -5deg; }
+.xm-lights-pager__wire > li:nth-child(6) { --xm-sag: 5px;  --xm-tilt: -10deg; }
+
+/* --- Bulbs --------------------------------------------------------------- */
+
+.xm-lights-pager__bulb {
+  --xm-glow: var(--xm-red);
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 2.1rem;
+  height: 2.6rem;
+  margin-top: 0;
+  padding: 0.2rem 0.35rem 0;
+  border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--xm-glow) 55%, transparent);
+  color: inherit;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+.xm-lights-pager__wire > li:nth-child(4n + 2) .xm-lights-pager__bulb { --xm-glow: var(--xm-green); }
+.xm-lights-pager__wire > li:nth-child(4n + 3) .xm-lights-pager__bulb { --xm-glow: var(--xm-gold); }
+.xm-lights-pager__wire > li:nth-child(4n + 4) .xm-lights-pager__bulb { --xm-glow: var(--xm-blue); }
+
+/* The socket the bulb screws into. */
+.xm-lights-pager__bulb::before {
+  content: "";
+  position: absolute;
+  left: 50%; top: -9px;
+  width: 12px; height: 10px;
+  margin-left: -6px;
+  border-radius: 3px 3px 2px 2px;
+  background: var(--xm-socket);
+  box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.18), 0 0 0 1px color-mix(in srgb, currentColor 25%, transparent);
+}
+
+/* A soft halo, off until the bulb is lit. */
+.xm-lights-pager__bulb::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--xm-glow) 55%, transparent), transparent 68%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Hover: the bulb stutters into life, like a loose one being pushed home. */
+.xm-lights-pager__bulb:hover {
+  background: var(--xm-glow);
+  color: #1b1408;
+}
+.xm-lights-pager__bulb:hover::after {
+  animation: xm-lights-pager-flicker 480ms steps(1, end) forwards;
+}
+
+@keyframes xm-lights-pager-flicker {
+  0%   { opacity: 0.9; }
+  18%  { opacity: 0.1; }
+  32%  { opacity: 0.8; }
+  48%  { opacity: 0.2; }
+  64%  { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+.xm-lights-pager__bulb:focus-visible,
+.xm-lights-pager__step:focus-visible {
+  outline: 3px solid #b87d00;
+  outline-offset: 3px;
+}
+
+/* The page you are on: lit for good, with a slow warm twinkle. */
+.xm-lights-pager__bulb[aria-current="page"] {
+  background: var(--xm-glow);
+  color: #1b1408;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--xm-glow) 60%, #fff),
+              0 0 14px 2px color-mix(in srgb, var(--xm-glow) 60%, transparent);
+}
+.xm-lights-pager__bulb[aria-current="page"]::after {
+  opacity: 1;
+  animation: xm-lights-pager-twinkle 2.6s ease-in-out infinite;
+}
+
+@keyframes xm-lights-pager-twinkle {
+  50% { opacity: 0.55; transform: scale(0.88); }
+}
+
+.xm-lights-pager__gap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4rem;
+  height: 2.6rem;
+  opacity: 0.5;
+}
+
+/* --- The plugs at each end ----------------------------------------------- */
+
+.xm-lights-pager__step {
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  border: 2px solid color-mix(in srgb, var(--xm-wire) 70%, currentColor);
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  color: inherit;
+  font-size: 1.05rem;
+  text-decoration: none;
+  transition: transform 200ms cubic-bezier(.3, .9, .3, 1.3), background-color 200ms ease;
+}
+.xm-lights-pager__step:hover {
+  transform: translateY(-2px);
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+/* --- Reduced motion: bulbs switch on cleanly instead of flickering. ------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-lights-pager__bulb,
+  .xm-lights-pager__step { transition-duration: 1ms; }
+  .xm-lights-pager__bulb:hover::after { animation: none; opacity: 1; }
+  .xm-lights-pager__bulb[aria-current="page"]::after { animation: none; }
+  .xm-lights-pager__step:hover { transform: none; }
+}
+
+/* --- Forced colours: the glow is a background, so the current page is
+   marked with a system highlight instead. -------------------------------- */
+
+@media (forced-colors: active) {
+  .xm-lights-pager__bulb { border: 1px solid LinkText; }
+  .xm-lights-pager__bulb[aria-current="page"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  .xm-lights-pager__bulb::after { display: none; }
+}

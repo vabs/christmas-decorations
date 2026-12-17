@@ -1,0 +1,177 @@
+/* Star Search — the tree-topper star is dark until you focus the field. Then
+   it catches, and its rays sweep slowly across the input. No JavaScript. */
+
+.xm-star-search,
+.xm-star-search *,
+.xm-star-search *::before,
+.xm-star-search *::after { box-sizing: border-box; }
+
+.xm-star-search {
+  --xm-star:  #ffd84d;
+  --xm-gold:  #f2c14e;
+  --xm-ember: #e8902a;
+
+  display: inline-grid;
+  gap: 0.4rem;
+  color: inherit;
+  font: inherit;
+}
+
+.xm-star-search__label {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* Unclipped so the focus outline survives; the rays have their own clip. */
+.xm-star-search__field {
+  position: relative;
+  display: block;
+}
+
+.xm-star-search__input {
+  position: relative;      /* keeps the text above the rays */
+  z-index: 2;
+  display: block;
+  width: 100%;
+  min-width: 17rem;
+  padding: 0.8rem 1.1rem 0.8rem 3.1rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  color: inherit;
+  font: inherit;
+  transition: border-color 300ms ease, box-shadow 300ms ease;
+}
+
+.xm-star-search__input::placeholder { color: inherit; opacity: 0.45; }
+.xm-star-search__input::-webkit-search-cancel-button { filter: invert(0.5); }
+
+.xm-star-search__input:hover { border-color: color-mix(in srgb, var(--xm-gold) 60%, currentColor); }
+
+/* A gold ring, but not the star's gold: the outline is offset clear of the
+   field and drawn thicker than the border so it never reads as the glow. */
+.xm-star-search__input:focus-visible {
+  outline: 3px solid #b87d00;
+  outline-offset: 3px;
+  border-color: color-mix(in srgb, var(--xm-ember) 75%, currentColor);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--xm-gold) 18%, transparent);
+}
+
+/* --- The star ------------------------------------------------------------ */
+
+.xm-star-search__star {
+  position: absolute;
+  top: 50%; left: 0.95rem;
+  z-index: 3;
+  line-height: 0;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.xm-star-search__star svg { overflow: visible; }
+
+/* Unlit: a dull tin star, outlined in the page's own ink. */
+.xm-star-search__shape {
+  fill: color-mix(in srgb, currentColor 14%, transparent);
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+  opacity: 0.7;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill 300ms ease, stroke 300ms ease, opacity 300ms ease,
+              transform 380ms cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.xm-star-search__shine {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.xm-star-search__field:focus-within .xm-star-search__shape {
+  fill: var(--xm-star);
+  stroke: var(--xm-ember);
+  opacity: 1;
+  transform: scale(1.12);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--xm-star) 80%, transparent));
+}
+
+.xm-star-search__field:focus-within .xm-star-search__shine { opacity: 0.85; }
+
+.xm-star-search__field:focus-within .xm-star-search__star svg {
+  animation: xm-star-search-twinkle 2.6s ease-in-out 400ms infinite;
+}
+
+@keyframes xm-star-search-twinkle {
+  0%, 100% { transform: scale(1)    rotate(0deg); opacity: 1;    }
+  50%      { transform: scale(0.92) rotate(6deg); opacity: 0.88; }
+}
+
+/* --- The rays ------------------------------------------------------------ */
+
+.xm-star-search__sky {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+/* A big wheel of light pinned on the star. Only the wheel turns: a rotating
+   transform is cheap and leaves the gradient alone. */
+.xm-star-search__rays {
+  position: absolute;
+  top: 50%; left: 1.65rem;
+  width: 34rem; height: 34rem;
+  margin: -17rem 0 0 -17rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side,
+      color-mix(in srgb, var(--xm-star) 40%, transparent) 0 6%,
+      transparent 55%),
+    repeating-conic-gradient(
+      color-mix(in srgb, var(--xm-star) 30%, transparent) 0deg 7deg,
+      transparent 9deg 30deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 4%, rgba(0, 0, 0, 0.55) 22%, transparent 62%);
+          mask-image: radial-gradient(closest-side, #000 4%, rgba(0, 0, 0, 0.55) 22%, transparent 62%);
+  opacity: 0;
+  transform: rotate(0deg) scale(0.6);
+  transition: opacity 500ms ease, transform 600ms ease-out;
+}
+
+.xm-star-search__field:focus-within .xm-star-search__rays {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+  animation: xm-star-search-sweep 24s linear 300ms infinite;
+}
+
+@keyframes xm-star-search-sweep {
+  from { transform: rotate(0deg)   scale(1); }
+  to   { transform: rotate(360deg) scale(1); }
+}
+
+/* --- Reduced motion: the star lights and shines, the rays hold still. ---- */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-star-search__field:focus-within .xm-star-search__rays,
+  .xm-star-search__field:focus-within .xm-star-search__star svg { animation: none; }
+  .xm-star-search__shape,
+  .xm-star-search__shine,
+  .xm-star-search__rays,
+  .xm-star-search__input { transition-duration: 1ms; }
+}
+
+/* --- Forced colours: no glow to see, so keep only the native field. ------ */
+
+@media (forced-colors: active) {
+  .xm-star-search__sky { display: none; }
+  .xm-star-search__shape { stroke: CanvasText; fill: Canvas; }
+  .xm-star-search__field:focus-within .xm-star-search__shape { fill: Highlight; stroke: CanvasText; }
+}

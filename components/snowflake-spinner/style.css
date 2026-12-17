@@ -1,0 +1,131 @@
+/* Snowflake Spinner — a six-armed flake crystallises one arm at a time,
+   spins, melts into a puddle and grows again, forever. role="status" on the
+   wrapper so screen readers announce the text rather than the weather.
+   No JavaScript.
+
+   Every arm runs the same keyframes, offset by its own delay; the flake as a
+   whole spins and melts on a timeline of the same length, so the cycle never
+   drifts out of step. */
+
+.xm-snowflake,
+.xm-snowflake *,
+.xm-snowflake *::before,
+.xm-snowflake *::after { box-sizing: border-box; }
+
+.xm-snowflake {
+  --xm-ice:      #dff1ff;
+  --xm-ice-deep: #2f7fc1;
+  --xm-puddle:   #9fd3ff;
+
+  display: inline-grid;
+  justify-items: center;
+  gap: 0.5rem;
+  color: inherit;
+  font: inherit;
+}
+
+.xm-snowflake__stage {
+  position: relative;
+  display: block;
+  width: 72px; height: 78px;
+}
+
+.xm-snowflake__flake {
+  position: absolute;
+  top: 0; left: 50%;
+  margin-left: -32px;
+  overflow: visible;
+  transform-origin: 50% 50%;
+  animation: xm-snowflake-spin 4.2s cubic-bezier(.6, 0, .4, 1) infinite;
+}
+
+/* A deep outline under a pale stroke, so the flake reads on snow and on
+   a midnight sky alike. */
+.xm-snowflake__arm path {
+  fill: none;
+  stroke: var(--xm-ice);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  filter: drop-shadow(0 0 0.6px var(--xm-ice-deep)) drop-shadow(0 0 0.6px var(--xm-ice-deep));
+}
+
+.xm-snowflake__heart {
+  fill: var(--xm-ice);
+  stroke: var(--xm-ice-deep);
+  stroke-width: 1.2;
+}
+
+.xm-snowflake__arm {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  opacity: 0;
+  animation: xm-snowflake-grow 4.2s ease-out infinite;
+}
+
+/* One arm at a time, clockwise. */
+.xm-snowflake__arms > g:nth-child(1) .xm-snowflake__arm { animation-delay: 0s; }
+.xm-snowflake__arms > g:nth-child(2) .xm-snowflake__arm { animation-delay: 0.15s; }
+.xm-snowflake__arms > g:nth-child(3) .xm-snowflake__arm { animation-delay: 0.3s; }
+.xm-snowflake__arms > g:nth-child(4) .xm-snowflake__arm { animation-delay: 0.45s; }
+.xm-snowflake__arms > g:nth-child(5) .xm-snowflake__arm { animation-delay: 0.6s; }
+.xm-snowflake__arms > g:nth-child(6) .xm-snowflake__arm { animation-delay: 0.75s; }
+
+.xm-snowflake__puddle {
+  position: absolute;
+  left: 50%; bottom: 2px;
+  width: 40px; height: 7px;
+  margin-left: -20px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--xm-puddle) 70%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--xm-ice-deep) 45%, transparent);
+  opacity: 0;
+  transform: scaleX(0.2);
+  animation: xm-snowflake-puddle 4.2s ease-in-out infinite;
+}
+
+.xm-snowflake__text {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* Each arm: frost along its length, hold, then melt back. The melt lands
+   inside the next arm's growing window minus its delay, so the last arm is
+   gone before the first one starts again. */
+@keyframes xm-snowflake-grow {
+  0%   { opacity: 0; transform: scale(0.15); }
+  9%   { opacity: 1; transform: scale(1.08); }
+  13%  { opacity: 1; transform: scale(1); }
+  66%  { opacity: 1; transform: scale(1); }
+  76%  { opacity: 0; transform: scale(0.6); }
+  100% { opacity: 0; transform: scale(0.15); }
+}
+
+/* The whole flake: wait for the arms, spin a full turn, then slump and
+   sink while it melts. It stays invisible until the cycle restarts, so the
+   arms always regrow from nothing. */
+@keyframes xm-snowflake-spin {
+  0%, 30% { opacity: 1; transform: translateY(0)    rotate(0deg)   scale(1, 1); }
+  62%     { opacity: 1; transform: translateY(0)    rotate(360deg) scale(1, 1); }
+  80%     { opacity: 0; transform: translateY(14px) rotate(380deg) scale(1.15, 0.45); }
+  81%,
+  100%    { opacity: 0; transform: translateY(0)    rotate(0deg)   scale(1, 1); }
+}
+
+@keyframes xm-snowflake-puddle {
+  0%, 62% { opacity: 0;   transform: scaleX(0.2); }
+  80%     { opacity: 0.9; transform: scaleX(1); }
+  96%     { opacity: 0;   transform: scaleX(1.2); }
+  100%    { opacity: 0;   transform: scaleX(0.2); }
+}
+
+/* --- Reduced motion: a whole, still flake. ------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-snowflake__flake { animation: none; transform: none; }
+  .xm-snowflake__arm   { animation: none; opacity: 1; transform: none; }
+  .xm-snowflake__puddle { animation: none; opacity: 0; }
+}

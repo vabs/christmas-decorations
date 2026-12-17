@@ -1,0 +1,209 @@
+/* Gift Button — a wrapped present. The bow loosens on hover; on click the lid
+   pops and a puff of confetti escapes. The accessible name is the gift tag
+   ("Open me"); the bow, lid and confetti are decorative. No JavaScript. */
+
+.xm-gift-btn,
+.xm-gift-btn *,
+.xm-gift-btn *::before,
+.xm-gift-btn *::after { box-sizing: border-box; }
+
+.xm-gift-btn {
+  --xm-paper:    #c8102e;
+  --xm-paper-2:  #86081d;
+  --xm-ribbon:   #f2c14e;
+  --xm-ribbon-2: #b8862b;
+  --xm-tag:      #fbf3e2;
+  --xm-ink:      #5a3220;
+
+  position: relative;
+  isolation: isolate;
+  min-width: 10rem;
+  padding: 1.25rem 1.6rem 1.1rem;
+  border: 0;
+  border-radius: 3px 3px 7px 7px;
+  background:
+    /* the ribbon, running down the middle of the box */
+    linear-gradient(90deg,
+      transparent calc(50% - 8px),
+      var(--xm-ribbon-2) calc(50% - 8px) calc(50% - 6px),
+      var(--xm-ribbon) calc(50% - 6px) calc(50% + 6px),
+      var(--xm-ribbon-2) calc(50% + 6px) calc(50% + 8px),
+      transparent calc(50% + 8px)),
+    /* a faint diagonal print on the wrapping paper */
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.09) 0 5px, transparent 5px 12px),
+    linear-gradient(180deg, var(--xm-paper), var(--xm-paper-2));
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.22), 0 6px 14px rgba(0, 0, 0, 0.22);
+  color: var(--xm-ink);
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+
+.xm-gift-btn:hover,
+.xm-gift-btn:focus-visible {
+  transform: translateY(-2px) rotate(-1deg);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.22), 0 12px 24px rgba(200, 16, 46, 0.3);
+}
+
+.xm-gift-btn:focus-visible {
+  outline: 3px solid #b87d00;
+  outline-offset: 5px;
+}
+
+.xm-gift-btn:active { transform: translateY(1px) scale(0.98); }
+
+/* The gift tag carries the label, so the ribbon never runs through the text. */
+.xm-gift-btn__text {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  padding: 0.28rem 0.8rem 0.28rem 1.15rem;
+  border-radius: 3px 6px 6px 3px;
+  background: var(--xm-tag);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 2px 5px rgba(0, 0, 0, 0.2);
+  transform: rotate(-3deg);
+}
+
+/* The punched hole for the tag's string. */
+.xm-gift-btn__text::before {
+  content: "";
+  position: absolute;
+  left: 0.4rem; top: 50%;
+  width: 5px; height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: var(--xm-paper-2);
+}
+
+/* --- The lid and its bow ------------------------------------------------ */
+
+.xm-gift-btn__lid {
+  position: absolute;
+  left: -6px; right: -6px; bottom: 100%;
+  height: 15px;
+  margin-bottom: -4px;
+  z-index: 3;
+  border-radius: 3px;
+  background:
+    linear-gradient(90deg,
+      transparent calc(50% - 8px),
+      var(--xm-ribbon-2) calc(50% - 8px) calc(50% - 6px),
+      var(--xm-ribbon) calc(50% - 6px) calc(50% + 6px),
+      var(--xm-ribbon-2) calc(50% + 6px) calc(50% + 8px),
+      transparent calc(50% + 8px)),
+    linear-gradient(180deg, color-mix(in srgb, var(--xm-paper) 85%, #fff), var(--xm-paper));
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22);
+  transform-origin: 12% 100%;
+  /* Coming back down: wait a beat in the air, then land with a bounce. */
+  transition: transform 460ms cubic-bezier(.34, 1.56, .64, 1) 280ms;
+  pointer-events: none;
+}
+
+.xm-gift-btn:active .xm-gift-btn__lid {
+  transform: translateY(-17px) rotate(-9deg);
+  transition: transform 110ms ease-out;
+}
+
+.xm-gift-btn__bow {
+  position: absolute;
+  left: 50%; bottom: 100%;
+  width: 44px; height: 26px;
+  margin: 0 0 -6px -22px;
+  overflow: visible;
+}
+
+.xm-gift-btn__loop,
+.xm-gift-btn__tail {
+  fill: var(--xm-ribbon);
+  stroke: var(--xm-ribbon-2);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  transform-box: view-box;
+  transform-origin: 22px 17px;
+  transition: transform 420ms cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.xm-gift-btn__knot { fill: var(--xm-ribbon-2); }
+
+/* Loosened: the loops slump outwards and the tails splay. */
+.xm-gift-btn:hover .xm-gift-btn__loop,
+.xm-gift-btn:focus-visible .xm-gift-btn__loop { transform: rotate(-34deg) scale(1.06, 0.8); }
+
+.xm-gift-btn:hover .xm-gift-btn__loop--r,
+.xm-gift-btn:focus-visible .xm-gift-btn__loop--r { transform: rotate(34deg) scale(1.06, 0.8); }
+
+.xm-gift-btn:hover .xm-gift-btn__tail,
+.xm-gift-btn:focus-visible .xm-gift-btn__tail { transform: rotate(26deg) scaleY(1.18); }
+
+.xm-gift-btn:hover .xm-gift-btn__tail--r,
+.xm-gift-btn:focus-visible .xm-gift-btn__tail--r { transform: rotate(-26deg) scaleY(1.18); }
+
+/* --- Confetti -----------------------------------------------------------
+   The resting state is "already flown and faded". Pressing snaps every bit
+   back into the box instantly; releasing lets them fly out to rest, so the
+   whole puff plays even after a quick click. */
+
+.xm-gift-btn__confetti {
+  position: absolute;
+  left: 50%; top: 2px;
+  width: 0; height: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.xm-gift-btn__bit {
+  position: absolute;
+  left: -3px; top: -4px;
+  width: 6px; height: 9px;
+  border-radius: 1px;
+  background: var(--xm-c, var(--xm-ribbon));
+  opacity: 0;
+  transform: translate(var(--xm-x), var(--xm-y)) rotate(var(--xm-r));
+  transition: transform 950ms cubic-bezier(.12, .75, .3, 1), opacity 380ms ease 600ms;
+}
+
+.xm-gift-btn__bit:nth-child(odd) { width: 6px; height: 6px; border-radius: 50%; }
+
+.xm-gift-btn__bit:nth-child(1)  { --xm-c: #f2c14e; --xm-x: -66px; --xm-y: -25px; --xm-r: -200deg; }
+.xm-gift-btn__bit:nth-child(2)  { --xm-c: #1f9a5d; --xm-x: -48px; --xm-y: -48px; --xm-r:  160deg; }
+.xm-gift-btn__bit:nth-child(3)  { --xm-c: #4fa8e8; --xm-x: -24px; --xm-y: -60px; --xm-r:  -90deg; }
+.xm-gift-btn__bit:nth-child(4)  { --xm-c: #e23b3b; --xm-x: -5px; --xm-y: -67px; --xm-r: 260deg; }
+.xm-gift-btn__bit:nth-child(5)  { --xm-c: #f2c14e; --xm-x: 17px; --xm-y: -61px; --xm-r: -140deg; }
+.xm-gift-btn__bit:nth-child(6)  { --xm-c: #4fa8e8; --xm-x: 39px; --xm-y: -52px; --xm-r:  220deg; }
+.xm-gift-btn__bit:nth-child(7)  { --xm-c: #1f9a5d; --xm-x: 61px; --xm-y: -32px; --xm-r: -260deg; }
+.xm-gift-btn__bit:nth-child(8)  { --xm-c: #f2c14e; --xm-x: 78px; --xm-y: -14px; --xm-r:  120deg; }
+.xm-gift-btn__bit:nth-child(9)  { --xm-c: #e23b3b; --xm-x: -82px; --xm-y: -10px; --xm-r:  300deg; }
+.xm-gift-btn__bit:nth-child(10) { --xm-c: #1f9a5d; --xm-x: -34px; --xm-y: -38px; --xm-r: -60deg; }
+
+.xm-gift-btn:active .xm-gift-btn__bit {
+  opacity: 1;
+  transform: translate(0, 6px) rotate(0deg) scale(0.5);
+  transition: none;
+}
+
+/* --- Reduced motion: the bow and lid still change, without the bounce,
+   and the confetti stays in the box. ------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-gift-btn,
+  .xm-gift-btn__lid,
+  .xm-gift-btn:active .xm-gift-btn__lid,
+  .xm-gift-btn__loop,
+  .xm-gift-btn__tail { transition-duration: 1ms; transition-delay: 0ms; }
+
+  .xm-gift-btn:hover,
+  .xm-gift-btn:focus-visible { transform: none; }
+
+  .xm-gift-btn__confetti { display: none; }
+}
+
+/* --- Forced colours: keep the box edge visible once paper is gone. ----- */
+
+@media (forced-colors: active) {
+  .xm-gift-btn { border: 2px solid ButtonText; }
+  .xm-gift-btn__text { border: 1px solid ButtonText; }
+  .xm-gift-btn__confetti,
+  .xm-gift-btn__lid { display: none; }
+}

@@ -1,0 +1,233 @@
+/* Christmas Lights Toggle — the track is a strand of dark bulbs. Flip the
+   plug into the socket and they come on one by one, then twinkle.
+   A native checkbox with role="switch" underneath. No JavaScript. */
+
+.xm-lights,
+.xm-lights *,
+.xm-lights *::before,
+.xm-lights *::after { box-sizing: border-box; }
+
+.xm-lights {
+  --xm-pine:   #0f3d2e;
+  --xm-wire:   #2f6b4f;
+  --xm-plug:   #f4f8ff;
+  --xm-prong:  #f2c14e;
+  --xm-red:    #e23b3b;
+  --xm-gold:   #ffd84d;
+  --xm-green:  #4fd08a;
+  --xm-blue:   #6fc0ff;
+  --xm-pink:   #ff7ac8;
+
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-block: 0.35rem;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+}
+
+.xm-lights__input {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.xm-lights__track {
+  position: relative;
+  flex: none;
+  width: 132px; height: 40px;
+  border-radius: 20px;
+  background: var(--xm-pine);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5),
+              0 0 0 1px color-mix(in srgb, currentColor 25%, transparent);
+  pointer-events: none;
+  transition: box-shadow 400ms ease;
+}
+
+.xm-lights__input:checked + .xm-lights__track {
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5),
+              0 0 0 1px color-mix(in srgb, currentColor 25%, transparent),
+              0 0 18px color-mix(in srgb, var(--xm-gold) 35%, transparent);
+  transition-delay: 900ms;
+}
+
+.xm-lights__input:focus-visible + .xm-lights__track {
+  outline: 3px solid #b87d00;
+  outline-offset: 3px;
+}
+
+/* --- The strand --------------------------------------------------------- */
+
+.xm-lights__wire {
+  position: absolute;
+  inset: 0;
+}
+
+.xm-lights__wire path {
+  fill: none;
+  stroke: var(--xm-wire);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Each bulb hangs from a low point of the wire. Its colour comes from --xm-c,
+   so the dark glass is the same hue as the lit glass, just unlit. */
+.xm-lights__bulb {
+  position: absolute;
+  top: 15px;
+  width: 9px; height: 13px;
+  margin-left: -4.5px;
+  border-radius: 50% 50% 45% 45% / 40% 40% 60% 60%;
+  background: color-mix(in srgb, var(--xm-c) 28%, #16161c);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--xm-c) 45%, transparent);
+  transform-origin: 50% -2px;
+}
+
+/* The little socket cap each bulb screws into. */
+.xm-lights__bulb::before {
+  content: "";
+  position: absolute;
+  top: -3px; left: 2px;
+  width: 5px; height: 4px;
+  border-radius: 1px;
+  background: var(--xm-wire);
+}
+
+/* The light itself, on its own layer so it can fade in and twinkle. */
+.xm-lights__bulb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 40% 35%, #fff 0 18%, var(--xm-c) 55%);
+  box-shadow: 0 0 7px 2px color-mix(in srgb, var(--xm-c) 75%, transparent);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.xm-lights__bulb:nth-of-type(1) { --xm-c: var(--xm-red);   left: 36px; transform: rotate(8deg); }
+.xm-lights__bulb:nth-of-type(2) { --xm-c: var(--xm-gold);  left: 49px; transform: rotate(-8deg); }
+.xm-lights__bulb:nth-of-type(3) { --xm-c: var(--xm-green); left: 62px; transform: rotate(8deg); }
+.xm-lights__bulb:nth-of-type(4) { --xm-c: var(--xm-blue);  left: 75px; transform: rotate(-8deg); }
+.xm-lights__bulb:nth-of-type(5) { --xm-c: var(--xm-pink);  left: 88px; transform: rotate(8deg); }
+
+/* One by one, left to right, once the plug is home; then they twinkle.
+   The twinkle waits until every bulb is lit, so it never fights the fade-in.
+   Going off has no delays: pulling the plug is instant. */
+.xm-lights__input:checked + .xm-lights__track .xm-lights__bulb::after {
+  opacity: 1;
+  transition: opacity 160ms ease 420ms;
+  animation: xm-lights-twinkle 1.7s ease-in-out 1.35s infinite;
+}
+.xm-lights__input:checked + .xm-lights__track .xm-lights__bulb:nth-of-type(2)::after {
+  transition-delay: 560ms; animation-duration: 1.3s; animation-delay: 1.75s;
+}
+.xm-lights__input:checked + .xm-lights__track .xm-lights__bulb:nth-of-type(3)::after {
+  transition-delay: 700ms; animation-duration: 2.1s; animation-delay: 1.5s;
+}
+.xm-lights__input:checked + .xm-lights__track .xm-lights__bulb:nth-of-type(4)::after {
+  transition-delay: 840ms; animation-duration: 1.5s; animation-delay: 1.95s;
+}
+.xm-lights__input:checked + .xm-lights__track .xm-lights__bulb:nth-of-type(5)::after {
+  transition-delay: 980ms; animation-duration: 1.9s; animation-delay: 1.6s;
+}
+
+@keyframes xm-lights-twinkle {
+  0%, 100% { opacity: 1; }
+  45%      { opacity: 0.35; }
+  55%      { opacity: 0.5; }
+}
+
+/* --- Socket and plug ---------------------------------------------------- */
+
+.xm-lights__socket {
+  position: absolute;
+  top: 9px; right: 3px;
+  width: 9px; height: 22px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--xm-plug) 80%, #000);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+/* Two slots, drawn as one gradient. */
+.xm-lights__socket::before {
+  content: "";
+  position: absolute;
+  top: 6px; left: 3px;
+  width: 3px; height: 10px;
+  background: linear-gradient(#222 0 3px, transparent 3px 7px, #222 7px);
+}
+
+.xm-lights__plug {
+  position: absolute;
+  top: 11px; left: 5px;
+  width: 22px; height: 18px;
+  border-radius: 5px 3px 3px 5px;
+  background: var(--xm-plug);
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.45);
+  transform: rotate(-24deg);
+  transition: transform 380ms cubic-bezier(.5, 0, .2, 1);
+}
+
+/* The prongs. */
+.xm-lights__plug::before {
+  content: "";
+  position: absolute;
+  top: 4px; right: -5px;
+  width: 6px; height: 10px;
+  background: linear-gradient(var(--xm-prong) 0 3px, transparent 3px 7px, var(--xm-prong) 7px);
+}
+
+/* Grip ridges, so it reads as a plug even at a glance. */
+.xm-lights__plug::after {
+  content: "";
+  position: absolute;
+  top: 4px; left: 4px;
+  width: 8px; height: 10px;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0 1.5px, transparent 1.5px 3.5px);
+}
+
+.xm-lights__input:checked + .xm-lights__track .xm-lights__plug {
+  transform: translateX(92px);
+}
+
+.xm-lights__input:checked ~ .xm-lights__label { font-weight: 600; }
+
+/* --- Reduced motion: the lights come on together and stay steady. ------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-lights__track,
+  .xm-lights__plug,
+  .xm-lights__bulb::after,
+  .xm-lights__input:checked + .xm-lights__track,
+  .xm-lights__input:checked + .xm-lights__track .xm-lights__bulb::after,
+  .xm-lights__input:checked + .xm-lights__track .xm-lights__bulb:nth-of-type(n)::after {
+    transition-duration: 1ms;
+    transition-delay: 0ms;
+  }
+  .xm-lights__input:checked + .xm-lights__track .xm-lights__bulb::after,
+  .xm-lights__input:checked + .xm-lights__track .xm-lights__bulb:nth-of-type(n)::after { animation: none; }
+}
+
+/* --- Forced colours (Windows High Contrast) ------------------------------
+   Backgrounds, gradients and shadows are all discarded in this mode, which
+   would leave the state drawn by .xm-lights__track invisible. Hand the native
+   control back instead: less atmosphere, but the state is unambiguous. */
+
+@media (forced-colors: active) {
+  .xm-lights__input {
+    position: static;
+    width: auto; height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+
+  .xm-lights__track { display: none; }
+}

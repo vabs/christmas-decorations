@@ -1,0 +1,60 @@
+/* Snowflake Cursor — the pointer becomes a snowflake.
+
+   The image is an inline SVG data URI: nothing to host, no request, and it
+   scales cleanly. The two numbers after the url() are the hotspot — the pixel
+   inside the image that actually points at things, here the centre of the
+   flake. A dark outline under the white stroke keeps it visible on snow as
+   well as at night. Always leave a keyword fallback after the comma; a
+   browser that rejects the image falls back to it rather than to nothing.
+   No JavaScript. */
+
+.xm-snow-cursor,
+.xm-snow-cursor *,
+.xm-snow-cursor *::before,
+.xm-snow-cursor *::after { box-sizing: border-box; }
+
+.xm-snow-cursor {
+  --xm-accent: #2f8fd8;
+
+  display: grid;
+  gap: 0.7rem;
+  justify-items: start;
+  width: 24rem;
+  max-width: 100%;
+  padding: 1.3rem 1.4rem;
+  border: 1px dashed color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 14px;
+  color: inherit;
+  font: inherit;
+
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cg stroke='%230f2a44' stroke-width='3.4'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9.5 3.6 12 6l2.5-2.4M9.5 20.4 12 18l2.5 2.4M3.5 10.3l3.3-.9-.9-3.3M18.1 6.1l-.9 3.3 3.3.9M3.5 13.7l3.3.9-.9 3.3M18.1 17.9l-.9-3.3 3.3-.9'/%3E%3C/g%3E%3Cg stroke='%23f4f8ff' stroke-width='1.5'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9.5 3.6 12 6l2.5-2.4M9.5 20.4 12 18l2.5 2.4M3.5 10.3l3.3-.9-.9-3.3M18.1 6.1l-.9 3.3 3.3.9M3.5 13.7l3.3.9-.9 3.3M18.1 17.9l-.9-3.3 3.3-.9'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 12 12, crosshair;
+}
+
+/* Over text, keep the caret meaningful — a snowflake is a poor I-beam. */
+.xm-snow-cursor__text { cursor: text; }
+
+.xm-snow-cursor__title {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.xm-snow-cursor__text { margin: 0; line-height: 1.65; opacity: 0.85; }
+
+.xm-snow-cursor__btn {
+  padding: 0.55rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--xm-accent) 60%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--xm-accent) 12%, transparent);
+  color: inherit;
+  font: inherit;
+  /* Buttons inherit the snowflake rather than reverting to the system pointer. */
+  cursor: inherit;
+}
+.xm-snow-cursor__btn:focus-visible { outline: 3px solid #b87d00; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-snow-cursor { animation: none; }
+}

@@ -1,0 +1,99 @@
+/* Garland Link — the underline grows into a pine garland on hover, and a
+   small bauble drops from the end of it.
+
+   The garland is a background-image so it can grow without touching layout,
+   and it lands on :focus-visible as well, since keyboard users should see the
+   same thing. No JavaScript. */
+
+.xm-garland-link,
+.xm-garland-link *,
+.xm-garland-link *::before,
+.xm-garland-link *::after { box-sizing: border-box; }
+
+.xm-garland-link {
+  --xm-pine:   #1f7a4d;
+  --xm-pine-2: #0f3d2e;
+  --xm-berry:  #e23b3b;
+  --xm-bauble: #c8102e;
+  --xm-cap:    #f2c14e;
+
+  max-width: 26rem;
+  color: inherit;
+  font: inherit;
+  line-height: 2;
+}
+
+.xm-garland-link a {
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+  /* At rest: a plain thin underline. On hover the garland grows over it. */
+  background-image:
+    radial-gradient(circle, var(--xm-berry) 0 1.6px, transparent 2px),
+    repeating-linear-gradient(60deg, var(--xm-pine) 0 2px, var(--xm-pine-2) 2px 3.5px, var(--xm-pine) 3.5px 5px),
+    linear-gradient(color-mix(in srgb, currentColor 45%, transparent), color-mix(in srgb, currentColor 45%, transparent));
+  background-repeat: repeat-x, no-repeat, no-repeat;
+  background-position: 3px 100%, 0 100%, 0 100%;
+  background-size: 14px 0, 0% 5px, 100% 1px;
+  transition: background-size 380ms cubic-bezier(.4, 0, .2, 1);
+}
+
+.xm-garland-link a:hover,
+.xm-garland-link a:focus-visible {
+  background-size: 14px 5px, 100% 5px, 100% 1px;
+}
+
+.xm-garland-link a:focus-visible { outline: 3px solid #b87d00; outline-offset: 4px; border-radius: 2px; }
+
+/* The bauble: it drops from the end of the garland once it is fully grown,
+   then sways on its thread. */
+.xm-garland-link a::after {
+  content: "";
+  position: absolute;
+  right: 0; top: 100%;
+  width: 8px; height: 13px;
+  margin-right: -2px;
+  background:
+    radial-gradient(circle at 35% 70%, rgba(255, 255, 255, 0.7) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 50% 70%, var(--xm-bauble) 0 3.8px, transparent 4.2px),
+    linear-gradient(var(--xm-cap), var(--xm-cap)) 50% 3px / 4px 2.5px no-repeat,
+    linear-gradient(color-mix(in srgb, currentColor 60%, transparent), color-mix(in srgb, currentColor 60%, transparent)) 50% 0 / 1px 3px no-repeat;
+  opacity: 0;
+  transform: translateY(-8px);
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+
+.xm-garland-link a:hover::after,
+.xm-garland-link a:focus-visible::after {
+  animation: xm-garland-link-drop 520ms cubic-bezier(.3, 1.6, .5, 1) 360ms both,
+             xm-garland-link-sway 2.4s ease-in-out 880ms infinite;
+}
+
+@keyframes xm-garland-link-drop {
+  from { opacity: 0; transform: translateY(-8px) scale(0.6); }
+  to   { opacity: 1; transform: translateY(0) rotate(0); }
+}
+
+@keyframes xm-garland-link-sway {
+  0%, 100% { opacity: 1; transform: rotate(-9deg); }
+  50%      { opacity: 1; transform: rotate(9deg); }
+}
+
+/* --- Reduced motion: the garland still appears, the bauble just hangs. --- */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-garland-link a { transition-duration: 1ms; }
+  .xm-garland-link a:hover::after,
+  .xm-garland-link a:focus-visible::after { animation: none; opacity: 1; transform: none; }
+}
+
+/* --- Forced colours: backgrounds are discarded, so restore a real
+   underline. ------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .xm-garland-link a { text-decoration: underline; }
+  .xm-garland-link a:hover,
+  .xm-garland-link a:focus-visible { text-decoration-thickness: 3px; }
+  .xm-garland-link a::after { display: none; }
+}

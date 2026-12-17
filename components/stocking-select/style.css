@@ -1,0 +1,183 @@
+/* Stocking Select — a real <select> on a felt panel under the mantelpiece,
+   with a stocking hung from a brass peg beside it. Hover or focus and the
+   stocking sways on its string.
+
+   The open dropdown is the browser's own list: no page can restyle it, and
+   swapping it for a <div> would cost keyboard support, type-ahead and the
+   native picker on phones. So the hearth is what gets decorated.
+   No JavaScript. */
+
+.xm-stocking-select,
+.xm-stocking-select *,
+.xm-stocking-select *::before,
+.xm-stocking-select *::after { box-sizing: border-box; }
+
+.xm-stocking-select {
+  --xm-felt:   #a80d26;
+  --xm-felt-2: #6e0718;
+  --xm-wood:   #8a4b22;
+  --xm-wood-2: #4e2911;
+  --xm-snow:   #f4f8ff;
+  --xm-holly:  #1f7a4d;
+  --xm-brass:  #f2c14e;
+
+  display: inline-grid;
+  gap: 0.4rem;
+  color: inherit;
+  font: inherit;
+}
+
+.xm-stocking-select__label {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.xm-stocking-select__hearth {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 3.2rem;
+  align-items: start;
+  padding-top: 14px;           /* room for the mantel shelf */
+}
+
+/* --- The mantel shelf ---------------------------------------------------- */
+
+.xm-stocking-select__mantel {
+  position: absolute;
+  top: 0; left: -6px; right: -6px;
+  height: 14px;
+  border-radius: 4px 4px 2px 2px;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 46px),
+    linear-gradient(180deg, var(--xm-wood), var(--xm-wood-2));
+  /* A light rim so the dark wood still has an edge on a dark page. */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 8px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
+.xm-stocking-select__peg {
+  position: absolute;
+  top: 9px; right: calc(1.6rem - 4px);
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff6d2, var(--xm-brass) 55%, #9c7420);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+/* --- The field ----------------------------------------------------------- */
+
+.xm-stocking-select__field {
+  position: relative;
+  display: block;
+  border-radius: 0 0 12px 12px;
+  background:
+    /* knitted rib */
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.08) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, var(--xm-felt), var(--xm-felt-2));
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25), 0 8px 18px rgba(0, 0, 0, 0.3);
+  transition: box-shadow 260ms ease;
+}
+
+/* A fluffy white cuff along the top edge, like the stocking's own. */
+.xm-stocking-select__field::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 6px;
+  background: radial-gradient(circle at 4px 1px, var(--xm-snow) 0 3.5px, transparent 4px) 0 0 / 8px 6px repeat-x;
+  pointer-events: none;
+}
+
+.xm-stocking-select__hearth:hover .xm-stocking-select__field,
+.xm-stocking-select__hearth:has(.xm-stocking-select__select:focus) .xm-stocking-select__field {
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25),
+              0 0 18px color-mix(in srgb, var(--xm-felt) 55%, transparent),
+              0 8px 18px rgba(0, 0, 0, 0.3);
+}
+
+.xm-stocking-select__select {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  min-width: 15rem;
+  padding: 0.95rem 2.5rem 0.85rem 1rem;
+  border: 0;
+  border-radius: 0 0 12px 12px;
+  background: transparent;
+  color: var(--xm-snow);
+  font: inherit;
+  cursor: pointer;
+  appearance: none;
+}
+
+.xm-stocking-select__select:focus { outline: none; }
+
+.xm-stocking-select__select:focus-visible {
+  outline: 3px solid #b87d00;
+  outline-offset: 3px;
+}
+
+/* The open list is drawn by the OS — this only keeps it legible in browsers
+   that carry the field's colours into it. */
+.xm-stocking-select__select option {
+  background: var(--xm-felt-2);
+  color: var(--xm-snow);
+}
+
+.xm-stocking-select__arrow {
+  position: absolute;
+  top: 50%; right: 1rem;
+  z-index: 2;
+  width: 9px; height: 9px;
+  margin-top: -5px;
+  border-right: 2px solid var(--xm-brass);
+  border-bottom: 2px solid var(--xm-brass);
+  transform: rotate(45deg);
+  transition: transform 220ms ease;
+  pointer-events: none;
+}
+
+.xm-stocking-select__hearth:hover .xm-stocking-select__arrow { transform: rotate(45deg) translate(2px, 2px); }
+
+/* --- The stocking -------------------------------------------------------- */
+
+.xm-stocking-select__stocking {
+  position: relative;
+  justify-self: center;
+  margin-top: -1px;
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+
+.xm-stocking-select__stocking svg { display: block; overflow: visible; }
+
+.xm-stocking-select__string { fill: none; stroke: var(--xm-brass); stroke-width: 1.5; }
+.xm-stocking-select__sock   { fill: var(--xm-felt); }
+.xm-stocking-select__toe,
+.xm-stocking-select__heel   { fill: var(--xm-holly); }
+.xm-stocking-select__cuff   { fill: var(--xm-snow); stroke: color-mix(in srgb, currentColor 30%, transparent); stroke-width: 1; }
+.xm-stocking-select__sprig  { fill: #e23b3b; }
+
+.xm-stocking-select__hearth:hover .xm-stocking-select__stocking,
+.xm-stocking-select__hearth:has(.xm-stocking-select__select:focus) .xm-stocking-select__stocking {
+  animation: xm-stocking-select-sway 1.6s ease-in-out infinite;
+}
+
+@keyframes xm-stocking-select-sway {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(9deg); }
+  75%      { transform: rotate(-7deg); }
+}
+
+/* --- Reduced motion: the field still lights up; the stocking hangs still. */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-stocking-select__hearth:hover .xm-stocking-select__stocking,
+  .xm-stocking-select__hearth:has(.xm-stocking-select__select:focus) .xm-stocking-select__stocking { animation: none; }
+  .xm-stocking-select__field,
+  .xm-stocking-select__arrow { transition-duration: 1ms; }
+}

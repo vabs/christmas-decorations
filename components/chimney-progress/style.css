@@ -1,0 +1,215 @@
+/* Chimney Progress — a native <progress> built into a brick chimney: the
+   flue fills with firelight from the hearth up, smoke curls from the top,
+   and at exactly 100 a red hat pokes out. No JavaScript.
+
+   The bar is drawn vertically by rotating a horizontal <progress>, which
+   every engine renders the same way. The 100% state is an attribute
+   selector on the bar's own value plus a sibling combinator — set
+   value="100" and the hat appears. */
+
+.xm-chimney,
+.xm-chimney *,
+.xm-chimney *::before,
+.xm-chimney *::after { box-sizing: border-box; }
+
+.xm-chimney {
+  --xm-brick:   #a8432c;
+  --xm-mortar:  #e8d8c4;
+  --xm-soot:    #1d1412;
+  --xm-fire:    #ffb43d;
+  --xm-fire-2:  #e2531f;
+  --xm-smoke:   #c3cad5;
+  --xm-hat:     #c8102e;
+  --xm-fur:     #f4f8ff;
+
+  display: inline-grid;
+  justify-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0.9rem;
+  vertical-align: bottom;
+  color: inherit;
+  font: inherit;
+}
+
+.xm-chimney__label {
+  display: grid;
+  justify-items: center;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  opacity: 0.7;
+}
+
+.xm-chimney__pct { font-variant-numeric: tabular-nums; }
+
+/* --- The brickwork ------------------------------------------------------- */
+
+.xm-chimney__stack {
+  position: relative;
+  display: block;
+  width: 58px;
+  height: 96px;
+  margin-top: 46px;               /* headroom for smoke and the hat */
+  padding: 8px 10px 0;
+  border-radius: 2px 2px 0 0;
+  background:
+    /* mortar: horizontal courses, then staggered vertical joints */
+    repeating-linear-gradient(180deg, transparent 0 10px, var(--xm-mortar) 10px 12px),
+    conic-gradient(from 270deg at 2px 12px, var(--xm-mortar) 0 90deg, transparent 0) 0 0 / 20px 24px,
+    conic-gradient(from 270deg at 2px 12px, var(--xm-mortar) 0 90deg, transparent 0) 10px 12px / 20px 24px,
+    var(--xm-brick);
+  box-shadow:
+    inset 0 -6px 10px rgba(0, 0, 0, 0.25),
+    0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
+}
+
+/* The flue: a rotated horizontal progress, 88px long by 38px wide. */
+.xm-chimney__bar {
+  position: absolute;
+  left: 50%; top: 52px;
+  width: 88px;
+  height: 38px;
+  margin: -19px 0 0 -44px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--xm-soot);
+  transform: rotate(-90deg);
+  appearance: none;
+}
+
+/* Vendor pseudo-elements cannot be grouped — all three copies are needed. */
+.xm-chimney__bar::-webkit-progress-bar {
+  border-radius: 3px;
+  background: var(--xm-soot);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.7);
+}
+
+.xm-chimney__bar::-webkit-progress-value {
+  border-radius: 3px;
+  background:
+    radial-gradient(60% 70% at 0 50%, rgba(255, 245, 200, 0.75), transparent 70%),
+    linear-gradient(90deg, var(--xm-fire), var(--xm-fire-2));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--xm-fire) 60%, transparent);
+  transition: width 400ms ease;
+}
+
+.xm-chimney__bar::-moz-progress-bar {
+  border-radius: 3px;
+  background:
+    radial-gradient(60% 70% at 0 50%, rgba(255, 245, 200, 0.75), transparent 70%),
+    linear-gradient(90deg, var(--xm-fire), var(--xm-fire-2));
+}
+
+/* The overhanging stone cap. */
+.xm-chimney__cap {
+  position: absolute;
+  z-index: 2;
+  top: -7px; left: -6px; right: -6px;
+  height: 9px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--xm-mortar) 80%, #6d6258);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+/* --- Smoke --------------------------------------------------------------- */
+
+.xm-chimney__smoke {
+  position: absolute;
+  left: 50%; top: -10px;
+  width: 0; height: 0;
+  pointer-events: none;
+}
+
+.xm-chimney__puff {
+  position: absolute;
+  left: -8px; top: -8px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--xm-smoke);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--xm-soot) 35%, transparent);
+  opacity: 0;
+  animation: xm-chimney-curl 3s ease-out infinite;
+}
+.xm-chimney__puff:nth-child(2) { animation-delay: -1s; }
+.xm-chimney__puff:nth-child(3) { animation-delay: -2s; }
+
+/* Up and away, curling right then back. */
+@keyframes xm-chimney-curl {
+  0%   { opacity: 0;    transform: translate(0, 0)       scale(0.4); }
+  15%  { opacity: 0.85; }
+  45%  { opacity: 0.7;  transform: translate(9px, -18px) scale(0.85); }
+  75%  { opacity: 0.35; transform: translate(2px, -32px) scale(1.15); }
+  100% { opacity: 0;    transform: translate(12px, -42px) scale(1.4); }
+}
+
+/* --- Delivered: the hat --------------------------------------------------- */
+
+/* A window that ends at the cap, so the hat rises out of the chimney
+   rather than sliding over the brickwork. */
+.xm-chimney__peek {
+  position: absolute;
+  z-index: 1;
+  left: -10px; right: -10px; top: -46px;
+  height: 42px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.xm-chimney__hat {
+  position: absolute;
+  left: 50%; bottom: -2px;
+  margin-left: -21px;
+  overflow: visible;
+  opacity: 0;
+  transform: translateY(32px);
+  transform-origin: 30% 100%;
+}
+.xm-chimney__hat-felt { fill: var(--xm-hat); stroke: color-mix(in srgb, var(--xm-hat) 60%, black); stroke-width: 1; }
+.xm-chimney__hat-fur  { fill: var(--xm-fur); stroke: color-mix(in srgb, var(--xm-fur) 70%, #64748b); stroke-width: 1; }
+
+.xm-chimney__bar[value="100"] ~ .xm-chimney__peek .xm-chimney__hat {
+  animation: xm-chimney-peek 1.2s cubic-bezier(.2, .9, .3, 1.3) 300ms forwards,
+             xm-chimney-wobble 2.6s ease-in-out 1.5s infinite;
+}
+
+/* Santa is in the way, so the smoke stops. */
+.xm-chimney__bar[value="100"] ~ .xm-chimney__smoke { display: none; }
+
+@keyframes xm-chimney-peek {
+  0%   { opacity: 0; transform: translateY(32px); }
+  20%  { opacity: 1; }
+  60%  { opacity: 1; transform: translateY(-3px) rotate(-6deg); }
+  100% { opacity: 1; transform: translateY(0)    rotate(0deg); }
+}
+
+@keyframes xm-chimney-wobble {
+  0%, 100% { opacity: 1; transform: translateY(0)    rotate(0deg); }
+  50%      { opacity: 1; transform: translateY(-2px) rotate(-5deg); }
+}
+
+/* --- Reduced motion: no drifting smoke; the hat is simply already out. --- */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-chimney__puff { animation: none; opacity: 0.6; }
+  .xm-chimney__puff:nth-child(2) { transform: translate(6px, -14px) scale(0.8); opacity: 0.45; }
+  .xm-chimney__puff:nth-child(3) { transform: translate(2px, -28px) scale(1.1); opacity: 0.3; }
+  .xm-chimney__bar[value="100"] ~ .xm-chimney__peek .xm-chimney__hat {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .xm-chimney__bar::-webkit-progress-value { transition-duration: 1ms; }
+}
+
+/* --- Forced colours: the bricks and firelight are backgrounds, so they
+   vanish. Draw the flue's value in system colours instead. --------------- */
+
+@media (forced-colors: active) {
+  .xm-chimney__stack { border: 1px solid CanvasText; }
+  .xm-chimney__bar { forced-color-adjust: none; background: Canvas; border: 1px solid CanvasText; }
+  .xm-chimney__bar::-webkit-progress-bar { background: Canvas; box-shadow: none; }
+  .xm-chimney__bar::-webkit-progress-value { background: Highlight; box-shadow: none; }
+  .xm-chimney__bar::-moz-progress-bar { background: Highlight; }
+}

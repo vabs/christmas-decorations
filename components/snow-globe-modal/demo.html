@@ -1,0 +1,42 @@
+<div class="xm-snow-globe">
+  <button class="xm-snow-globe__open" type="button">Shake the snow globe</button>
+
+  <dialog class="xm-snow-globe__dialog" aria-label="A quiet little village">
+    <span class="xm-snow-globe__shine" aria-hidden="true"></span>
+    <span class="xm-snow-globe__snow" aria-hidden="true">
+      <span class="xm-snow-globe__flake" aria-hidden="true"></span>
+      <span class="xm-snow-globe__flake" aria-hidden="true"></span>
+      <span class="xm-snow-globe__flake" aria-hidden="true"></span>
+      <span class="xm-snow-globe__flake" aria-hidden="true"></span>
+      <span class="xm-snow-globe__flake" aria-hidden="true"></span>
+      <span class="xm-snow-globe__flake" aria-hidden="true"></span>
+      <span class="xm-snow-globe__flake" aria-hidden="true"></span>
+      <span class="xm-snow-globe__flake" aria-hidden="true"></span>
+      <span class="xm-snow-globe__flake" aria-hidden="true"></span>
+      <span class="xm-snow-globe__flake" aria-hidden="true"></span>
+      <span class="xm-snow-globe__flake" aria-hidden="true"></span>
+      <span class="xm-snow-globe__flake" aria-hidden="true"></span>
+      <span class="xm-snow-globe__flake" aria-hidden="true"></span>
+      <span class="xm-snow-globe__flake" aria-hidden="true"></span>
+    </span>
+    <span class="xm-snow-globe__drift" aria-hidden="true"></span>
+
+    <div class="xm-snow-globe__panel">
+      <h2 class="xm-snow-globe__title">A quiet little village</h2>
+      <p class="xm-snow-globe__text">
+        Lamps in every window, a church bell keeping time, and snow taking its
+        time to settle. Nobody here is in a hurry. Stay as long as you like.
+      </p>
+
+      <!-- method="dialog" closes without a line of script; Escape works too.
+           With the script, "Shake it again" reopens the globe and the snow
+           falls afresh; without it, it simply closes. -->
+      <form method="dialog" class="xm-snow-globe__actions">
+        <button class="xm-snow-globe__btn xm-snow-globe__btn--ghost" value="again">Shake it again</button>
+        <button class="xm-snow-globe__btn" value="done" autofocus>Set it down</button>
+      </form>
+    </div>
+
+    <span class="xm-snow-globe__base" aria-hidden="true"></span>
+  </dialog>
+</div>

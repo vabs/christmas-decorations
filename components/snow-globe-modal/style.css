@@ -1,0 +1,252 @@
+/* Snow Globe Modal — the dialog rises inside a glass dome on a wooden base,
+   and the snow falls and settles around it.
+
+   A native <dialog>: focus trapping, Escape, inertness of the page behind and
+   the ::backdrop are all the browser's. The script only calls showModal();
+   closing is a <form method="dialog"> with no script at all. The snow falls
+   once per opening and then stays settled — it is weather, not a loop. */
+
+.xm-snow-globe,
+.xm-snow-globe *,
+.xm-snow-globe *::before,
+.xm-snow-globe *::after { box-sizing: border-box; }
+
+.xm-snow-globe {
+  --xm-night:  #10263d;
+  --xm-glass:  #9fd3ff;
+  --xm-snow:   #f4f8ff;
+  --xm-wood:   #6b3a1f;
+  --xm-wood-2: #3e2012;
+  --xm-gold:   #f2c14e;
+  --xm-accent: #e23b3b;
+
+  display: inline-block;
+  color: inherit;
+  font: inherit;
+}
+
+.xm-snow-globe__open {
+  padding: 0.8rem 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--xm-accent) 60%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  /* Nudged toward the text colour, so the label clears 4.5:1 on dark and
+     light pages alike. */
+  color: color-mix(in srgb, var(--xm-accent) 75%, currentColor);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 200ms ease, box-shadow 200ms ease;
+}
+.xm-snow-globe__open:hover {
+  background: color-mix(in srgb, var(--xm-accent) 12%, transparent);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--xm-accent) 25%, transparent);
+}
+.xm-snow-globe__open:focus-visible { outline: 3px solid #b87d00; outline-offset: 3px; }
+
+/* --- The globe ----------------------------------------------------------- */
+
+/* The dome is just a very tall top radius; the panel is padded down so its
+   text sits in the round part's widest band. */
+.xm-snow-globe__dialog {
+  position: fixed;
+  overflow: hidden;
+  width: min(26rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  border: 2px solid color-mix(in srgb, var(--xm-glass) 55%, transparent);
+  border-bottom: 0;
+  border-radius: 50% 50% 10px 10px / 7.5rem 7.5rem 10px 10px;
+  background:
+    radial-gradient(120% 70% at 50% 0, color-mix(in srgb, var(--xm-glass) 22%, transparent), transparent 70%),
+    var(--xm-night);
+  color: var(--xm-snow);
+  box-shadow:
+    inset 0 0 30px color-mix(in srgb, var(--xm-glass) 25%, transparent),
+    0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.xm-snow-globe__dialog::backdrop {
+  background:
+    radial-gradient(60% 50% at 50% 40%, rgba(159, 211, 255, 0.16), transparent 70%),
+    rgba(4, 10, 20, 0.74);
+  backdrop-filter: blur(3px);
+  animation: xm-snow-globe-dim 420ms ease-out;
+}
+
+@keyframes xm-snow-globe-dim {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.xm-snow-globe__dialog[open] { animation: xm-snow-globe-rise 520ms cubic-bezier(.2, .9, .3, 1.15); }
+
+@keyframes xm-snow-globe-rise {
+  from { opacity: 0; transform: translateY(40px) scale(0.94); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* A curved highlight on the glass, top left. */
+.xm-snow-globe__shine {
+  position: absolute;
+  top: 1.1rem; left: 2.2rem;
+  width: 5rem; height: 2.6rem;
+  border-top: 4px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50% 0 0 0 / 100% 0 0 0;
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+
+/* --- Snow ---------------------------------------------------------------- */
+
+.xm-snow-globe__snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.xm-snow-globe__flake {
+  position: absolute;
+  top: 0;
+  left: var(--xm-x, 50%);
+  width: var(--xm-size, 6px);
+  height: var(--xm-size, 6px);
+  border-radius: 50%;
+  background: var(--xm-snow);
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.6);
+  opacity: 0;
+}
+
+/* Fall from above the dome and come to rest in the drift, each at its own
+   pace, with its own sideways wander and its own depth in the snow. */
+.xm-snow-globe__dialog[open] .xm-snow-globe__flake {
+  animation: xm-snow-globe-fall var(--xm-dur, 2.4s) cubic-bezier(.25, .6, .4, 1) var(--xm-delay, 0s) forwards;
+}
+
+.xm-snow-globe__flake:nth-child(1)  { --xm-x:  6%; --xm-dur: 2.2s; --xm-delay: 0.10s; --xm-wander:  10px; --xm-rest: 6px; }
+.xm-snow-globe__flake:nth-child(2)  { --xm-x: 14%; --xm-dur: 2.8s; --xm-delay: 0.30s; --xm-wander: -8px; --xm-size: 4px; --xm-rest: 2px; }
+.xm-snow-globe__flake:nth-child(3)  { --xm-x: 22%; --xm-dur: 2.0s; --xm-delay: 0.00s; --xm-wander:  14px; --xm-rest: 9px; }
+.xm-snow-globe__flake:nth-child(4)  { --xm-x: 30%; --xm-dur: 3.0s; --xm-delay: 0.45s; --xm-wander: -12px; --xm-size: 5px; --xm-rest: 4px; }
+.xm-snow-globe__flake:nth-child(5)  { --xm-x: 37%; --xm-dur: 2.5s; --xm-delay: 0.15s; --xm-wander:  8px; --xm-size: 7px; --xm-rest: 11px; }
+.xm-snow-globe__flake:nth-child(6)  { --xm-x: 45%; --xm-dur: 2.3s; --xm-delay: 0.55s; --xm-wander: -10px; --xm-size: 4px; --xm-rest: 3px; }
+.xm-snow-globe__flake:nth-child(7)  { --xm-x: 52%; --xm-dur: 2.9s; --xm-delay: 0.05s; --xm-wander:  12px; --xm-rest: 7px; }
+.xm-snow-globe__flake:nth-child(8)  { --xm-x: 59%; --xm-dur: 2.1s; --xm-delay: 0.35s; --xm-wander: -14px; --xm-size: 5px; --xm-rest: 1px; }
+.xm-snow-globe__flake:nth-child(9)  { --xm-x: 66%; --xm-dur: 2.7s; --xm-delay: 0.20s; --xm-wander:  9px; --xm-size: 7px; --xm-rest: 10px; }
+.xm-snow-globe__flake:nth-child(10) { --xm-x: 73%; --xm-dur: 2.4s; --xm-delay: 0.60s; --xm-wander: -9px; --xm-size: 4px; --xm-rest: 5px; }
+.xm-snow-globe__flake:nth-child(11) { --xm-x: 80%; --xm-dur: 3.1s; --xm-delay: 0.25s; --xm-wander:  11px; --xm-rest: 8px; }
+.xm-snow-globe__flake:nth-child(12) { --xm-x: 87%; --xm-dur: 2.2s; --xm-delay: 0.40s; --xm-wander: -12px; --xm-size: 5px; --xm-rest: 3px; }
+.xm-snow-globe__flake:nth-child(13) { --xm-x: 92%; --xm-dur: 2.6s; --xm-delay: 0.10s; --xm-wander: -6px; --xm-size: 4px; --xm-rest: 6px; }
+.xm-snow-globe__flake:nth-child(14) { --xm-x: 18%; --xm-dur: 3.2s; --xm-delay: 0.70s; --xm-wander:  7px; --xm-size: 5px; --xm-rest: 12px; }
+
+/* The snow layer is the dialog's height, so a translate in % of the flake
+   cannot reach the floor; the flake rides a container query unit instead. */
+.xm-snow-globe__snow { container-type: size; }
+
+@keyframes xm-snow-globe-fall {
+  0%   { opacity: 0;   transform: translate(0, -12px); }
+  12%  { opacity: 0.95; }
+  40%  { transform: translate(var(--xm-wander, 8px), calc(40cqh)); }
+  70%  { transform: translate(calc(var(--xm-wander, 8px) * -0.5), calc(70cqh)); }
+  100% { opacity: 0.95; transform: translate(0, calc(100cqh - 38px + var(--xm-rest, 4px))); }
+}
+
+/* The drift the flakes land on, which builds up as they arrive. */
+.xm-snow-globe__drift {
+  position: absolute;
+  left: 0; right: 0; bottom: 18px;
+  height: 18px;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: var(--xm-snow);
+  box-shadow: inset 0 3px 6px rgba(159, 211, 255, 0.5);
+  transform: scaleY(0.2);
+  transform-origin: 50% 100%;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.xm-snow-globe__dialog[open] .xm-snow-globe__drift {
+  animation: xm-snow-globe-settle 2.6s ease-out 0.6s forwards;
+}
+
+@keyframes xm-snow-globe-settle {
+  to { opacity: 0.95; transform: scaleY(1); }
+}
+
+/* --- The wooden base ----------------------------------------------------- */
+
+.xm-snow-globe__base {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 18px;
+  border-top: 2px solid var(--xm-gold);
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 23px),
+    linear-gradient(180deg, var(--xm-wood), var(--xm-wood-2));
+  pointer-events: none;
+}
+
+/* --- Contents ------------------------------------------------------------ */
+
+.xm-snow-globe__panel {
+  position: relative;
+  z-index: 1;
+  padding: 4.2rem 1.8rem 3.4rem;
+  text-align: center;
+}
+
+.xm-snow-globe__title {
+  margin: 0 0 0.6rem;
+  font-size: 1.3rem;
+  color: var(--xm-gold);
+}
+
+.xm-snow-globe__text {
+  margin: 0 0 1.3rem;
+  line-height: 1.6;
+  opacity: 0.88;
+  text-shadow: 0 1px 3px var(--xm-night);
+}
+
+.xm-snow-globe__actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.6rem; }
+
+.xm-snow-globe__btn {
+  padding: 0.6rem 1.1rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--xm-gold);
+  color: #2a1a08;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.xm-snow-globe__btn--ghost {
+  background: var(--xm-night);
+  color: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 40%, transparent);
+}
+.xm-snow-globe__btn:hover { filter: brightness(1.1); }
+.xm-snow-globe__btn:focus-visible { outline: 3px solid #b87d00; outline-offset: 3px; }
+
+/* --- Reduced motion: it opens with the snow already settled. ------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-snow-globe__dialog[open],
+  .xm-snow-globe__dialog::backdrop { animation: none; }
+  .xm-snow-globe__dialog[open] .xm-snow-globe__flake { animation: none; opacity: 0; }
+  .xm-snow-globe__dialog[open] .xm-snow-globe__drift {
+    animation: none;
+    opacity: 0.95;
+    transform: none;
+  }
+  .xm-snow-globe__open { transition-duration: 1ms; }
+}
+
+/* --- Forced colours: glass and snow are backgrounds; give the dialog a
+   real edge. ------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .xm-snow-globe__dialog { border: 2px solid CanvasText; border-radius: 10px; }
+  .xm-snow-globe__snow,
+  .xm-snow-globe__drift,
+  .xm-snow-globe__shine { display: none; }
+}

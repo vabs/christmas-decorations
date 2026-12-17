@@ -1,0 +1,169 @@
+/* Candy Cane Progress — a peppermint stick that fills with red and white
+   stripes, which never stop turning. Native <progress> underneath, so
+   assistive tech reads the value. No JavaScript.
+
+   CSS cannot read a progress value to clip a moving layer to it, so the
+   trick runs the other way round: the stripes turn underneath the whole
+   stick, the bar's filled part is transparent, and the filled part throws a
+   box-shadow the colour of the empty track over everything to its right. */
+
+.xm-cane-progress,
+.xm-cane-progress *,
+.xm-cane-progress *::before,
+.xm-cane-progress *::after { box-sizing: border-box; }
+
+.xm-cane-progress {
+  --xm-mint:   #f7fbff;
+  --xm-stripe: #d7192f;
+  --xm-track:  #24453a;
+  --xm-rim:    #f2c14e;
+
+  display: grid;
+  gap: 0.45rem;
+  color: inherit;
+  font: inherit;
+}
+
+.xm-cane-progress__label {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-left: 30px;            /* line up with the stick, not the crook */
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.xm-cane-progress__pct { font-variant-numeric: tabular-nums; }
+
+.xm-cane-progress__cane {
+  display: flex;
+  align-items: flex-end;
+  width: 20rem;
+  max-width: 100%;
+}
+
+/* --- The crook ----------------------------------------------------------- */
+
+.xm-cane-progress__hook {
+  flex: none;
+  margin-right: -14px;           /* the straight part runs under the stick */
+  overflow: visible;
+  pointer-events: none;
+}
+
+.xm-cane-progress__hook path {
+  fill: none;
+  stroke-linecap: round;
+}
+.xm-cane-progress__hook-rim {
+  stroke: var(--xm-rim);
+  stroke-width: 22;
+}
+.xm-cane-progress__hook-base {
+  stroke: var(--xm-mint);
+  stroke-width: 18;
+}
+.xm-cane-progress__hook .xm-cane-progress__hook-stripe {
+  stroke: var(--xm-stripe);
+  stroke-width: 18;
+  stroke-linecap: butt;
+  stroke-dasharray: 8 8;
+}
+
+/* --- The stick ----------------------------------------------------------- */
+
+.xm-cane-progress__stick {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  flex: 1;
+  height: 22px;
+  margin-bottom: 0;
+  border: 2px solid var(--xm-rim);
+  border-left: 0;
+  border-radius: 0 999px 999px 0;
+  background: var(--xm-mint);
+  isolation: isolate;
+}
+
+/* Wider than the stick by exactly one stripe period, so sliding it by that
+   period loops without a seam. */
+.xm-cane-progress__stripes {
+  position: absolute;
+  top: 0; bottom: 0; left: -28px;
+  width: calc(100% + 28px);
+  background: repeating-linear-gradient(-60deg,
+    var(--xm-mint)   0 7px,
+    var(--xm-stripe) 7px 14px);
+  background-size: 28px 100%;
+  animation: xm-cane-progress-turn 900ms linear infinite;
+  pointer-events: none;
+}
+
+@keyframes xm-cane-progress-turn {
+  to { transform: translateX(28px); }
+}
+
+.xm-cane-progress__bar {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--xm-track);
+  appearance: none;
+}
+
+/* Vendor pseudo-elements cannot be grouped — all three copies are needed. */
+.xm-cane-progress__bar::-webkit-progress-bar {
+  overflow: hidden;
+  background: transparent;
+}
+
+.xm-cane-progress__bar::-webkit-progress-value {
+  background: transparent;
+  box-shadow: 0 0 0 100vmax var(--xm-track);
+  transition: width 400ms ease;
+}
+
+.xm-cane-progress__bar::-moz-progress-bar {
+  background: transparent;
+  box-shadow: 0 0 0 100vmax var(--xm-track);
+}
+
+.xm-cane-progress__shine {
+  position: absolute;
+  z-index: 2;
+  top: 3px; left: 2%;
+  width: 96%; height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.12));
+  pointer-events: none;
+}
+
+/* --- Reduced motion: the stripes hold still, the fill still fills. ------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-cane-progress__stripes { animation: none; }
+  .xm-cane-progress__bar::-webkit-progress-value { transition-duration: 1ms; }
+}
+
+/* --- Forced colours (Windows High Contrast) ------------------------------
+   Shadows and backgrounds are discarded here, which would leave a stick of
+   stripes with no visible value. Draw a plain bar in system colours. */
+
+@media (forced-colors: active) {
+  .xm-cane-progress__stripes,
+  .xm-cane-progress__shine,
+  .xm-cane-progress__hook { display: none; }
+  .xm-cane-progress__stick { border-color: CanvasText; border-radius: 4px; }
+  .xm-cane-progress__bar { forced-color-adjust: none; background: Canvas; }
+  .xm-cane-progress__bar::-webkit-progress-value { background: Highlight; box-shadow: none; }
+  .xm-cane-progress__bar::-moz-progress-bar { background: Highlight; box-shadow: none; }
+  .xm-cane-progress__label { padding-left: 0; }
+}

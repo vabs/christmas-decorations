@@ -1,0 +1,227 @@
+/* Fireplace Toggle — off is a cold hearth. Switch it on and the logs catch,
+   the flames climb, and the room starts to glow.
+   A native checkbox with role="switch" underneath. No JavaScript. */
+
+.xm-fireplace,
+.xm-fireplace *,
+.xm-fireplace *::before,
+.xm-fireplace *::after { box-sizing: border-box; }
+
+.xm-fireplace {
+  --xm-brick:  #9c3b26;
+  --xm-soot:   #1c1d24;
+  --xm-hot:    #2c140c;
+  --xm-log:    #6b3f22;
+  --xm-flame:  #ff8a1f;
+  --xm-core:   #ffd84d;
+  --xm-brass:  #f2c14e;
+  --xm-cold:   #9fb4c8;
+
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-block: 0.35rem;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+  /* Gives the room glow its own layer to sit behind the hearth on, whatever
+     the host page's backgrounds are doing. */
+  isolation: isolate;
+}
+
+.xm-fireplace__input {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- The hearth --------------------------------------------------------- */
+
+.xm-fireplace__track {
+  position: relative;
+  flex: none;
+  width: 112px; height: 46px;
+  border: 4px solid var(--xm-brick);
+  border-radius: 23px 23px 10px 10px;
+  background: var(--xm-soot);
+  box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.6),
+              0 0 0 1px color-mix(in srgb, currentColor 25%, transparent);
+  pointer-events: none;
+  transition: background 600ms ease 200ms, box-shadow 600ms ease;
+}
+
+.xm-fireplace__input:checked + .xm-fireplace__track {
+  background: var(--xm-hot);
+  box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.6),
+              0 0 0 1px color-mix(in srgb, currentColor 25%, transparent),
+              0 0 22px color-mix(in srgb, var(--xm-flame) 45%, transparent);
+}
+
+.xm-fireplace__input:focus-visible + .xm-fireplace__track {
+  outline: 3px solid #b87d00;
+  outline-offset: 3px;
+}
+
+/* --- The room starts to glow -------------------------------------------- */
+
+.xm-fireplace__glow {
+  position: absolute;
+  inset: -26px -34px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side,
+    color-mix(in srgb, var(--xm-flame) 50%, transparent),
+    color-mix(in srgb, var(--xm-flame) 18%, transparent) 60%,
+    transparent);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.xm-fireplace__input:checked + .xm-fireplace__track .xm-fireplace__glow {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 900ms ease 650ms, transform 900ms ease 650ms;
+  animation: xm-fireplace-warm 2.8s ease-in-out 1.6s infinite;
+}
+
+/* --- Logs and flames ---------------------------------------------------- */
+
+.xm-fireplace__fire {
+  position: absolute;
+  left: 29px; bottom: -3px;
+  overflow: visible;
+}
+
+.xm-fireplace__logs rect {
+  fill: var(--xm-log);
+  stroke: color-mix(in srgb, var(--xm-log) 55%, #000);
+  stroke-width: 1;
+}
+
+/* Cold: a frosty dusting along the top of the logs. */
+.xm-fireplace__embers path {
+  fill: none;
+  stroke: var(--xm-cold);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.7;
+  transition: stroke 300ms ease, opacity 300ms ease;
+}
+
+/* The logs catch first. */
+.xm-fireplace__input:checked + .xm-fireplace__track .xm-fireplace__embers path {
+  stroke: var(--xm-flame);
+  opacity: 1;
+  transition: stroke 260ms ease 220ms, opacity 260ms ease 220ms;
+}
+
+.xm-fireplace__flame {
+  fill: var(--xm-flame);
+  transform-box: view-box;
+  transform-origin: 20px 32px;
+  transform: scale(0.4, 0);
+  opacity: 0;
+  transition: transform 160ms ease-in, opacity 160ms ease;
+}
+.xm-fireplace__flame--l { transform-origin: 12px 32px; }
+.xm-fireplace__flame--r { transform-origin: 28px 32px; }
+.xm-fireplace__flame--core { fill: var(--xm-core); }
+
+/* Then the flames climb, one after another, and keep on dancing. */
+.xm-fireplace__input:checked + .xm-fireplace__track .xm-fireplace__flame {
+  transform: none;
+  opacity: 1;
+  transition: transform 420ms cubic-bezier(.3, 1.4, .5, 1) 380ms, opacity 200ms ease 380ms;
+  animation: xm-fireplace-flicker 0.9s ease-in-out 1.1s infinite alternate;
+}
+.xm-fireplace__input:checked + .xm-fireplace__track .xm-fireplace__flame--r {
+  transition-delay: 480ms;
+  animation-duration: 0.75s;
+  animation-delay: 1.2s;
+}
+.xm-fireplace__input:checked + .xm-fireplace__track .xm-fireplace__flame--c {
+  transition-delay: 560ms;
+  animation-duration: 1.05s;
+  animation-delay: 1.25s;
+}
+.xm-fireplace__input:checked + .xm-fireplace__track .xm-fireplace__flame--core {
+  transition-delay: 640ms;
+  animation-duration: 0.6s;
+  animation-delay: 1.3s;
+}
+
+/* --- The brass knob ----------------------------------------------------- */
+
+.xm-fireplace__thumb {
+  position: absolute;
+  top: 6px; left: 4px;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 32%, rgba(255, 255, 255, 0.7) 0 14%, transparent 34%),
+    var(--xm-cold);
+  box-shadow: inset 0 -3px 4px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.45);
+  transition: transform 420ms cubic-bezier(.5, 0, .2, 1), background-color 420ms ease;
+}
+
+.xm-fireplace__input:checked + .xm-fireplace__track .xm-fireplace__thumb {
+  transform: translateX(70px);
+  background:
+    radial-gradient(circle at 36% 32%, rgba(255, 255, 255, 0.7) 0 14%, transparent 34%),
+    var(--xm-brass);
+  box-shadow: inset 0 -3px 4px rgba(0, 0, 0, 0.3), 0 0 10px color-mix(in srgb, var(--xm-flame) 70%, transparent);
+}
+
+.xm-fireplace__input:checked ~ .xm-fireplace__label { font-weight: 600; }
+
+@keyframes xm-fireplace-flicker {
+  0%   { transform: scale(1, 1); }
+  50%  { transform: scale(0.9, 1.1) skewX(-3deg); }
+  100% { transform: scale(1.05, 0.93) skewX(2deg); }
+}
+
+@keyframes xm-fireplace-warm {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.72; }
+}
+
+/* --- Reduced motion: the fire is lit and the room is warm, but still. --- */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-fireplace__track,
+  .xm-fireplace__thumb,
+  .xm-fireplace__glow,
+  .xm-fireplace__flame,
+  .xm-fireplace__embers path,
+  .xm-fireplace__input:checked + .xm-fireplace__track .xm-fireplace__glow,
+  .xm-fireplace__input:checked + .xm-fireplace__track .xm-fireplace__flame,
+  .xm-fireplace__input:checked + .xm-fireplace__track .xm-fireplace__embers path {
+    transition-duration: 1ms;
+    transition-delay: 0ms;
+  }
+  .xm-fireplace__input:checked + .xm-fireplace__track .xm-fireplace__glow,
+  .xm-fireplace__input:checked + .xm-fireplace__track .xm-fireplace__flame { animation: none; }
+}
+
+/* --- Forced colours (Windows High Contrast) ------------------------------
+   Backgrounds, gradients and shadows are all discarded in this mode, which
+   would leave the state drawn by .xm-fireplace__track invisible. Hand the
+   native control back instead: less atmosphere, but the state is unambiguous. */
+
+@media (forced-colors: active) {
+  .xm-fireplace__input {
+    position: static;
+    width: auto; height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+
+  .xm-fireplace__track { display: none; }
+}

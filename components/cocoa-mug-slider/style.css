@@ -1,0 +1,208 @@
+/* Cocoa Mug Slider — a vertical range whose value is the cocoa in a glass
+   mug. Marshmallows bob on the surface, and the steam starts from the
+   surface and rises stronger the fuller the mug.
+
+   CSS cannot read a range's value, so the companion script publishes it as
+   --xm-val (0–1) and everything below is derived from that. Without the
+   script the range still works over a mug filled to its starting level. */
+
+.xm-cocoa,
+.xm-cocoa *,
+.xm-cocoa *::before,
+.xm-cocoa *::after { box-sizing: border-box; }
+
+.xm-cocoa {
+  --xm-val:      0.65;          /* overwritten by the script */
+  --xm-cocoa:    #8a4b2a;
+  --xm-cocoa-2:  #4a2614;
+  --xm-froth:    #c99a72;
+  --xm-mallow:   #fff7f0;
+  --xm-stirrer:  #c8102e;
+
+  display: inline-grid;
+  justify-items: center;
+  gap: 0.45rem;
+  color: inherit;
+  font: inherit;
+}
+
+.xm-cocoa__label {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* The steam needs head-room above the rim. */
+.xm-cocoa__body {
+  position: relative;
+  display: block;
+  width: 112px; height: 136px;
+  padding-top: 30px;
+}
+
+.xm-cocoa__mug {
+  position: absolute;
+  inset: 30px 0 0 0;
+  pointer-events: none;
+}
+
+/* --- The glass ----------------------------------------------------------- */
+
+.xm-cocoa__glass {
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 84px;
+  overflow: hidden;
+  /* Glass takes its edge from the page text colour, so it reads on light
+     and dark alike. */
+  border: 2px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-top-width: 3px;
+  border-radius: 4px 4px 22px 22px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+
+.xm-cocoa__handle {
+  position: absolute;
+  top: 20px; right: 4px;
+  width: 30px; height: 50px;
+  border: 6px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-left: 0;
+  border-radius: 0 22px 22px 0;
+}
+
+.xm-cocoa__shine {
+  position: absolute;
+  top: 10%; left: 10px;
+  width: 7px; height: 64%;
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent);
+}
+
+/* --- The cocoa ----------------------------------------------------------- */
+
+.xm-cocoa__drink {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: calc(var(--xm-val) * 92%);
+  background: linear-gradient(180deg, var(--xm-cocoa), var(--xm-cocoa-2));
+  transition: height 120ms linear;
+}
+
+.xm-cocoa__surface {
+  position: absolute;
+  top: -3px; left: -6%;
+  width: 112%; height: 7px;
+  border-radius: 50%;
+  background: var(--xm-froth);
+  opacity: min(1, calc(var(--xm-val) * 20));
+}
+
+.xm-cocoa__mallow {
+  position: absolute;
+  top: -7px;
+  width: 13px; height: 10px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--xm-mallow) 60%, #f1dccb);
+  box-shadow: 0 1px 2px rgba(60, 30, 10, 0.4);
+  /* Nothing to float on in an empty mug. */
+  opacity: min(1, calc(var(--xm-val) * 12));
+  animation: xm-cocoa-bob 2.4s ease-in-out var(--xm-delay, 0s) infinite;
+}
+
+.xm-cocoa__mallow:nth-child(2) { left: 10%; --xm-delay: -0.4s; }
+.xm-cocoa__mallow:nth-child(3) { left: 30%; --xm-delay: -1.3s; width: 11px; height: 9px; }
+.xm-cocoa__mallow:nth-child(4) { left: 49%; --xm-delay: -0.9s; }
+
+@keyframes xm-cocoa-bob {
+  0%, 100% { transform: translateY(0) rotate(-8deg); }
+  50%      { transform: translateY(3px) rotate(7deg); }
+}
+
+/* --- The steam: starts at the surface and rises out of the mug. ---------- */
+
+.xm-cocoa__steam {
+  position: absolute;
+  left: 14px;
+  width: 56px; height: 40px;
+  bottom: calc(var(--xm-val) * 92%);
+  /* A full mug steams; an empty one barely does. */
+  opacity: calc(0.15 + var(--xm-val) * 0.75);
+  transition: bottom 120ms linear;
+}
+
+.xm-cocoa__wisp {
+  position: absolute;
+  bottom: 0;
+  width: 10px; height: 26px;
+  border-radius: 50%;
+  border-left: 3px solid color-mix(in srgb, currentColor 70%, transparent);
+  opacity: 0;
+  animation: xm-cocoa-rise 2.8s ease-out var(--xm-delay, 0s) infinite;
+}
+
+.xm-cocoa__wisp:nth-child(1) { left: 8px;  --xm-delay: 0s; }
+.xm-cocoa__wisp:nth-child(2) { left: 24px; --xm-delay: -0.9s; }
+.xm-cocoa__wisp:nth-child(3) { left: 40px; --xm-delay: -1.8s; }
+
+@keyframes xm-cocoa-rise {
+  0%   { opacity: 0;   transform: translateY(4px) scaleY(0.6) skewX(0deg); }
+  30%  { opacity: 0.9; }
+  100% { opacity: 0;   transform: translateY(-46px) scaleY(1.15) skewX(-14deg); }
+}
+
+/* --- The range ----------------------------------------------------------- */
+
+.xm-cocoa__input {
+  position: absolute;
+  top: 30px; bottom: 0; left: 0;
+  z-index: 2;
+  width: 84px;
+  margin: 0;
+  background: transparent;
+  cursor: ns-resize;
+  appearance: none;
+  /* The modern way to stand a range up; rtl puts the maximum at the top. */
+  writing-mode: vertical-lr;
+  direction: rtl;
+}
+
+.xm-cocoa__input:focus { outline: none; }
+.xm-cocoa__input:focus-visible { outline: 3px solid #b87d00; outline-offset: 4px; border-radius: 8px 8px 24px 24px; }
+
+/* Vendor pseudo-elements cannot be grouped — both copies are load-bearing. */
+.xm-cocoa__input::-webkit-slider-runnable-track { width: 100%; background: transparent; }
+.xm-cocoa__input::-moz-range-track { width: 100%; background: transparent; }
+
+/* Thumb — the end of a candy-cane stirrer poking out at the level. Only the
+   right-hand third is painted, so the marshmallows stay in view. */
+.xm-cocoa__input::-webkit-slider-thumb {
+  appearance: none;
+  width: 80px; height: 10px;
+  border-radius: 0 5px 5px 0;
+  background:
+    repeating-linear-gradient(-55deg, var(--xm-stirrer) 0 5px, #fff 5px 10px) 100% 0 / 34px 100% no-repeat;
+}
+.xm-cocoa__input::-moz-range-thumb {
+  width: 80px; height: 10px;
+  border: 0;
+  border-radius: 0 5px 5px 0;
+  background:
+    repeating-linear-gradient(-55deg, var(--xm-stirrer) 0 5px, #fff 5px 10px) 100% 0 / 34px 100% no-repeat;
+}
+
+.xm-cocoa__readout {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+/* --- Reduced motion: the level still moves, the bobbing and steam stop. -- */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-cocoa__mallow,
+  .xm-cocoa__wisp { animation: none; }
+  .xm-cocoa__wisp { opacity: 0.7; transform: translateY(-8px); }
+  .xm-cocoa__drink,
+  .xm-cocoa__steam { transition: none; }
+}

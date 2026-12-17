@@ -1,0 +1,77 @@
+/* Candy Cane Scrollbar — a striped peppermint thumb on a frosted track.
+
+   Two engines, two unrelated APIs, and neither can be grouped with the other:
+   ::-webkit-scrollbar for Chromium and Safari, scrollbar-color for Firefox.
+   Both are here on purpose, and the Firefox pair is kept out of Chromium's
+   sight so it cannot cancel the stripes. No JavaScript. */
+
+.xm-cane-scroll,
+.xm-cane-scroll *,
+.xm-cane-scroll *::before,
+.xm-cane-scroll *::after { box-sizing: border-box; }
+
+.xm-cane-scroll {
+  --xm-candy: #d0142f;
+  --xm-mint:  #fff8f6;
+  --xm-frost: #9fd3ff;
+
+  overflow-y: auto;
+  width: 24rem;
+  max-width: 100%;
+  height: 11rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 12px;
+  color: inherit;
+  font: inherit;
+  line-height: 1.65;
+}
+
+/* Firefox. Fenced off, because Chromium 121+ also understands these two
+   properties and lets them override every ::-webkit-scrollbar rule — which
+   would trade the stripes for a flat red thumb. */
+@supports not selector(::-webkit-scrollbar) {
+  .xm-cane-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--xm-candy) color-mix(in srgb, var(--xm-frost) 30%, transparent);
+  }
+}
+
+.xm-cane-scroll:focus-visible { outline: 3px solid #b87d00; outline-offset: 2px; }
+
+.xm-cane-scroll p { margin: 0 0 0.8rem; opacity: 0.85; }
+
+/* Chromium and Safari. */
+.xm-cane-scroll::-webkit-scrollbar {
+  width: 14px;
+}
+
+/* Frosted glass: a pale ice wash with a few rime speckles. */
+.xm-cane-scroll::-webkit-scrollbar-track {
+  border-radius: 7px;
+  background:
+    radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--xm-mint) 70%, transparent) 0 1px, transparent 1.5px) 0 0 / 14px 18px,
+    color-mix(in srgb, var(--xm-frost) 30%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--xm-frost) 55%, transparent);
+}
+
+.xm-cane-scroll::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background-clip: padding-box;
+  /* The peppermint stripe, with a glossy highlight down one side. */
+  background-color: var(--xm-mint);
+  background-image:
+    linear-gradient(90deg, transparent 20%, rgba(255, 255, 255, 0.45) 32% 42%, transparent 55%, rgba(0, 0, 0, 0.12)),
+    repeating-linear-gradient(135deg, var(--xm-candy) 0 5px, var(--xm-mint) 5px 10px);
+}
+
+.xm-cane-scroll::-webkit-scrollbar-thumb:hover {
+  background-image:
+    linear-gradient(90deg, transparent 20%, rgba(255, 255, 255, 0.6) 32% 42%, transparent 55%, rgba(0, 0, 0, 0.12)),
+    repeating-linear-gradient(135deg, color-mix(in srgb, var(--xm-candy) 85%, #fff) 0 5px, var(--xm-mint) 5px 10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-cane-scroll { scroll-behavior: auto; }
+}

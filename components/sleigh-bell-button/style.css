@@ -1,0 +1,204 @@
+/* Sleigh Bell Button — three bells riveted to a leather strap. Hover and they
+   jingle one after another, each throwing off a small sparkle. No JavaScript. */
+
+.xm-sleigh-btn,
+.xm-sleigh-btn *,
+.xm-sleigh-btn *::before,
+.xm-sleigh-btn *::after { box-sizing: border-box; }
+
+.xm-sleigh-btn {
+  --xm-leather:   #7f4a29;
+  --xm-leather-2: #4a2814;
+  --xm-stitch:    #f3d9a8;
+  --xm-bell:      #f2c14e;
+  --xm-bell-2:    #9a6a16;
+  --xm-spark:     #fff4c2;
+  --xm-spark-rim: #d99a12;
+  --xm-text:      #fbeed6;
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.8rem 2.5rem 0.8rem 1.05rem;
+  border: 0;
+  border-radius: 12px;
+  background:
+    /* a little grain in the hide */
+    repeating-linear-gradient(100deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 7px),
+    linear-gradient(180deg, var(--xm-leather), var(--xm-leather-2));
+  /* A thin brass rim so the dark strap still has an edge on a dark page. */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.28),
+    0 0 0 1px color-mix(in srgb, var(--xm-bell) 40%, transparent),
+    0 5px 12px rgba(0, 0, 0, 0.22);
+  color: var(--xm-text);
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: transform 220ms ease, box-shadow 260ms ease;
+}
+
+.xm-sleigh-btn:hover,
+.xm-sleigh-btn:focus-visible {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.28),
+    0 0 0 1px color-mix(in srgb, var(--xm-bell) 60%, transparent),
+    0 0 26px rgba(242, 193, 78, 0.35),
+    0 10px 22px rgba(0, 0, 0, 0.25);
+}
+
+.xm-sleigh-btn:focus-visible {
+  outline: 3px solid #b87d00;
+  outline-offset: 4px;
+}
+
+.xm-sleigh-btn:active { transform: translateY(1px); }
+
+.xm-sleigh-btn__text { position: relative; z-index: 2; }
+
+/* Saddle stitching just inside the edge. */
+.xm-sleigh-btn__stitch {
+  position: absolute;
+  inset: 4px;
+  border: 1.5px dashed color-mix(in srgb, var(--xm-stitch) 65%, transparent);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+/* A brass buckle at the strap's end. */
+.xm-sleigh-btn__buckle {
+  position: absolute;
+  right: 0.85rem; top: 50%;
+  width: 13px; height: 20px;
+  margin-top: -10px;
+  border: 2.5px solid var(--xm-bell);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2), 0 1px 1px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.xm-sleigh-btn__buckle::before {           /* the prong */
+  content: "";
+  position: absolute;
+  left: -6px; top: 50%;
+  width: 9px; height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+  background: var(--xm-bell-2);
+}
+
+/* --- The bells ---------------------------------------------------------- */
+
+.xm-sleigh-btn__bells {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.xm-sleigh-btn__bell {
+  position: relative;
+  width: 21px; height: 21px;
+  border-radius: 50%;
+  background:
+    /* the ridge where the two halves are joined */
+    linear-gradient(180deg, transparent 44%, rgba(90, 55, 5, 0.45) 44% 48%, rgba(255, 246, 210, 0.55) 48% 52%, transparent 52%),
+    radial-gradient(circle at 32% 24%, #fffbe8 0 7%, var(--xm-bell) 34%, var(--xm-bell-2) 100%);
+  box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.25), 0 2px 3px rgba(0, 0, 0, 0.4);
+  transform-origin: 50% 0;          /* hangs from its rivet */
+}
+
+/* The slot across the bottom half, with a round end at each side. */
+.xm-sleigh-btn__bell::before {
+  content: "";
+  position: absolute;
+  left: 4px; right: 4px; top: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background:
+    radial-gradient(circle at 2px 50%, #2a1608 0 2px, transparent 2.4px),
+    radial-gradient(circle at calc(100% - 2px) 50%, #2a1608 0 2px, transparent 2.4px),
+    linear-gradient(#2a1608, #2a1608) center / calc(100% - 4px) 2px no-repeat;
+}
+
+/* The rivet that fixes it to the strap. */
+.xm-sleigh-btn__bell::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: -3px;
+  width: 7px; height: 6px;
+  margin-left: -3.5px;
+  border-radius: 3px 3px 1px 1px;
+  background: var(--xm-bell-2);
+}
+
+.xm-sleigh-btn__spark {
+  position: absolute;
+  right: -10px; top: -13px;
+  width: 15px; height: 15px;
+  overflow: visible;
+  fill: var(--xm-spark);
+  stroke: var(--xm-spark-rim);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: scale(0);
+}
+
+.xm-sleigh-btn__bell:nth-child(2) .xm-sleigh-btn__spark { right: auto; left: 2px; top: -16px; }
+.xm-sleigh-btn__bell:nth-child(3) .xm-sleigh-btn__spark { right: -11px; top: -8px; }
+
+/* Bell one rings, then two, then three; the cycle rests before repeating. */
+.xm-sleigh-btn:hover .xm-sleigh-btn__bell,
+.xm-sleigh-btn:focus-visible .xm-sleigh-btn__bell {
+  animation: xm-sleigh-jingle 1.8s ease-in-out var(--xm-delay, 0ms) infinite;
+}
+
+.xm-sleigh-btn:hover .xm-sleigh-btn__spark,
+.xm-sleigh-btn:focus-visible .xm-sleigh-btn__spark {
+  animation: xm-sleigh-spark 1.8s ease-out var(--xm-delay, 0ms) infinite;
+}
+
+.xm-sleigh-btn__bell:nth-child(2) { --xm-delay: 160ms; }
+.xm-sleigh-btn__bell:nth-child(3) { --xm-delay: 320ms; }
+
+@keyframes xm-sleigh-jingle {
+  0%       { transform: rotate(0deg); }
+  4%       { transform: rotate(18deg) translateY(-1px); }
+  9%       { transform: rotate(-14deg); }
+  14%      { transform: rotate(9deg); }
+  19%      { transform: rotate(-5deg); }
+  24%      { transform: rotate(2deg); }
+  28%, 100% { transform: rotate(0deg); }
+}
+
+@keyframes xm-sleigh-spark {
+  0%        { opacity: 0; transform: scale(0) rotate(0deg); }
+  5%        { opacity: 1; transform: scale(1.2) rotate(45deg); }
+  14%       { opacity: 1; transform: scale(0.9) rotate(80deg) translate(1px, -2px); }
+  26%       { opacity: 0; transform: scale(0.3) rotate(120deg) translate(2px, -4px); }
+  100%      { opacity: 0; transform: scale(0); }
+}
+
+/* --- Reduced motion: the bells stay still, but every sparkle shows. ----- */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-sleigh-btn { transition-duration: 1ms; }
+  .xm-sleigh-btn:hover,
+  .xm-sleigh-btn:focus-visible { transform: none; }
+
+  .xm-sleigh-btn:hover .xm-sleigh-btn__bell,
+  .xm-sleigh-btn:focus-visible .xm-sleigh-btn__bell,
+  .xm-sleigh-btn:hover .xm-sleigh-btn__spark,
+  .xm-sleigh-btn:focus-visible .xm-sleigh-btn__spark { animation: none; }
+
+  .xm-sleigh-btn:hover .xm-sleigh-btn__spark,
+  .xm-sleigh-btn:focus-visible .xm-sleigh-btn__spark { opacity: 1; transform: scale(0.9); }
+}

@@ -1,0 +1,292 @@
+/* Advent Calendar — twenty-four doors for December, each one a real radio,
+   so arrow keys walk the days and the chosen date submits with the form.
+   Pick a day and its door swings open on a small treat. No JavaScript.
+
+   The treats are drawn with gradients and clip-paths — no images, no emoji
+   fonts to go missing. */
+
+.xm-advent,
+.xm-advent *,
+.xm-advent *::before,
+.xm-advent *::after { box-sizing: border-box; }
+
+.xm-advent {
+  --xm-door-1: #b30f2b;
+  --xm-door-2: #1f7a4d;
+  --xm-door-3: #0f3d2e;
+  --xm-door-4: #8a4b22;
+  --xm-number: #fff4d6;
+  --xm-gold:   #f2c14e;
+  --xm-recess: #2a160c;
+
+  display: inline-block;
+  margin: 0;
+  padding: 0.8rem 0.95rem 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 16px;
+  /* Taken from the host page rather than painted, so the calendar does not
+     drop a dark slab onto a light layout. */
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  color: inherit;
+  font: inherit;
+}
+
+.xm-advent__legend {
+  padding-inline: 0.5rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.xm-advent__grid {
+  display: grid;
+  grid-template-columns: repeat(6, 2.4rem);
+  /* The legend is wider than six doors; centring the doors also leaves room
+     for an open door to swing out on the left without crossing the frame. */
+  justify-content: center;
+  gap: 5px;
+  perspective: 600px;
+}
+
+.xm-advent__sr,
+.xm-advent__input {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- A day: a recess with a treat in it, and a door over the top -------- */
+
+.xm-advent__day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 2.4rem;
+  border-radius: 6px;
+  /* The hole behind the door. */
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--xm-gold) 22%, var(--xm-recess)), var(--xm-recess) 75%);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+}
+
+.xm-advent__door {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.16), transparent 55%),
+    var(--xm-door, var(--xm-door-1));
+  /* A dashed "tear here" edge, and a light rim so dark doors still read on a
+     dark page. */
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--xm-number) 18%, transparent),
+    inset 0 0 0 3px rgba(0, 0, 0, 0.2);
+  color: var(--xm-number);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transform-origin: 0 50%;
+  transition: transform 520ms cubic-bezier(.3, 1.3, .5, 1), opacity 520ms ease;
+  pointer-events: none;
+}
+
+/* A little knob on the opening edge. */
+.xm-advent__door::after {
+  content: "";
+  position: absolute;
+  top: 50%; right: 4px;
+  width: 4px; height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: var(--xm-gold);
+}
+
+.xm-advent__day:nth-child(4n + 2) .xm-advent__door { --xm-door: var(--xm-door-2); }
+.xm-advent__day:nth-child(4n + 3) .xm-advent__door { --xm-door: var(--xm-door-4); }
+.xm-advent__day:nth-child(4n + 4) .xm-advent__door { --xm-door: var(--xm-door-3); }
+.xm-advent__day:nth-child(7n)     .xm-advent__door { --xm-door: var(--xm-door-1); }
+
+/* Hover: the door opens a crack. */
+.xm-advent__day:hover .xm-advent__door { transform: rotateY(-24deg); }
+
+/* Chosen: the door swings right open. */
+.xm-advent__input:checked ~ .xm-advent__door {
+  transform: rotateY(-112deg);
+  opacity: 0.9;
+}
+
+.xm-advent__input:focus-visible ~ .xm-advent__door {
+  outline: 3px solid #b87d00;
+  outline-offset: 2px;
+}
+/* Keep the ring visible when the door is open, too. */
+.xm-advent__day:has(.xm-advent__input:checked:focus-visible) {
+  outline: 3px solid #b87d00;
+  outline-offset: 2px;
+}
+
+/* --- Christmas Eve ------------------------------------------------------- */
+
+.xm-advent__day--eve .xm-advent__door {
+  --xm-door: var(--xm-door-1);
+  box-shadow: inset 0 0 0 2px var(--xm-gold), inset 0 0 0 3px rgba(0, 0, 0, 0.2);
+  color: var(--xm-gold);
+}
+
+/* --- Treats -------------------------------------------------------------- */
+
+.xm-advent__treat {
+  position: relative;
+  width: 20px; height: 20px;
+  transform: scale(0.4);
+  opacity: 0;
+  transition: transform 420ms cubic-bezier(.3, 1.8, .5, 1) 160ms, opacity 200ms ease 160ms;
+  pointer-events: none;
+}
+
+.xm-advent__input:checked ~ .xm-advent__treat {
+  transform: scale(1);
+  opacity: 1;
+  animation: xm-advent-twinkle 2.4s ease-in-out 700ms infinite;
+}
+
+@keyframes xm-advent-twinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50%      { transform: scale(1.12) rotate(-6deg); }
+}
+
+.xm-advent__treat::before,
+.xm-advent__treat::after { content: ""; position: absolute; }
+
+.xm-advent__treat[data-treat="star"] {
+  background: radial-gradient(circle at 40% 35%, #fff6c8, var(--xm-gold) 60%, #c8901e);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+.xm-advent__treat[data-treat="bauble"] {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffb3b3 0 12%, #e23b3b 40%, #8e0a1f);
+}
+.xm-advent__treat[data-treat="bauble"]::before {
+  top: -3px; left: 7px;
+  width: 6px; height: 4px;
+  border-radius: 1px;
+  background: var(--xm-gold);
+}
+
+.xm-advent__treat[data-treat="cookie"] {
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 38%, #fff 0 1.5px, transparent 2px),
+    radial-gradient(circle at 65% 38%, #fff 0 1.5px, transparent 2px),
+    radial-gradient(ellipse 6px 3px at 50% 64%, transparent 0 2px, #fff 2px 3px, transparent 3.5px),
+    radial-gradient(circle at 40% 35%, #d98c45, #b5651d 70%, #7d4210);
+}
+
+.xm-advent__treat[data-treat="candy"] {
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fff 0 3px, transparent 3.5px),
+    repeating-conic-gradient(#e23b3b 0 30deg, #fff 30deg 60deg);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.xm-advent__treat[data-treat="bell"] {
+  border-radius: 50% 50% 18% 18% / 60% 60% 18% 18%;
+  background: radial-gradient(circle at 38% 30%, #fff6c8, var(--xm-gold) 55%, #a8781a);
+}
+.xm-advent__treat[data-treat="bell"]::after {
+  bottom: -3px; left: 7px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #a8781a;
+}
+
+.xm-advent__treat[data-treat="tree"] {
+  background:
+    linear-gradient(#6b3a17, #6b3a17) 50% 100% / 4px 5px no-repeat,
+    linear-gradient(180deg, #3fb07a, #1f7a4d 70%) 50% 0 / 100% 16px no-repeat;
+  clip-path: polygon(50% 0, 88% 80%, 58% 80%, 58% 100%, 42% 100%, 42% 80%, 12% 80%);
+}
+
+.xm-advent__treat[data-treat="mitten"] {
+  width: 15px;
+  border-radius: 8px 8px 3px 3px;
+  background:
+    linear-gradient(#f4f8ff, #f4f8ff) 0 100% / 100% 5px no-repeat,
+    linear-gradient(180deg, #e23b3b, #a80d26);
+}
+.xm-advent__treat[data-treat="mitten"]::before {
+  top: 5px; left: -4px;
+  width: 6px; height: 9px;
+  border-radius: 4px;
+  background: #c8102e;
+  transform: rotate(-20deg);
+}
+
+.xm-advent__treat[data-treat="pudding"] {
+  border-radius: 50% 50% 44% 44%;
+  background:
+    radial-gradient(ellipse 12px 6px at 50% 4px, #fffaf0 0 6px, transparent 6.5px),
+    radial-gradient(circle at 30% 60%, #3a1d0c 0 1.2px, transparent 1.6px),
+    radial-gradient(circle at 66% 72%, #3a1d0c 0 1.2px, transparent 1.6px),
+    radial-gradient(circle at 40% 45%, #8a4b22, #5a3220 75%);
+}
+.xm-advent__treat[data-treat="pudding"]::before {
+  top: -3px; left: 8px;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: #e23b3b;
+  box-shadow: 3px 1px 0 -0.5px #1f7a4d, -3px 1px 0 -0.5px #1f7a4d;
+}
+
+/* --- Reduced motion: the door is simply open, the treat does not wobble. */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-advent__door,
+  .xm-advent__treat { transition-duration: 1ms; transition-delay: 0ms; }
+  .xm-advent__day:hover .xm-advent__door { transform: none; }
+  .xm-advent__input:checked ~ .xm-advent__treat { animation: none; }
+}
+
+/* --- Forced colours (Windows High Contrast) ------------------------------
+   Painted doors and 3D swings mean nothing once backgrounds are discarded,
+   so the native radio comes back above each number and the doors stay shut.
+   The chosen day also gets a thick system-coloured border. */
+
+@media (forced-colors: active) {
+  .xm-advent__day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    border: 1px solid CanvasText;
+  }
+
+  .xm-advent__input {
+    position: static;
+    width: auto; height: auto;
+    margin: 0;
+    clip-path: none;
+  }
+
+  .xm-advent__door,
+  .xm-advent__day:hover .xm-advent__door,
+  .xm-advent__input:checked ~ .xm-advent__door {
+    position: static;
+    font-size: 0.7rem;
+    transform: none;
+    opacity: 1;
+  }
+  .xm-advent__door::after,
+  .xm-advent__treat { display: none; }
+
+  .xm-advent__day:has(.xm-advent__input:checked) { border: 3px solid Highlight; }
+}

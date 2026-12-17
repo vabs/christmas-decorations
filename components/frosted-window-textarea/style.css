@@ -1,0 +1,192 @@
+/* Frosted Window Textarea — you write on the frosted lower pane, and every
+   line you write clears a little more frost from the pane above, until you
+   can see the snow falling outside.
+
+   The companion script counts the lines and publishes --xm-clear (0–1);
+   only that number reaches the CSS. Without the script the window simply
+   stays frosted and the field works as normal. */
+
+.xm-frost-window,
+.xm-frost-window *,
+.xm-frost-window *::before,
+.xm-frost-window *::after { box-sizing: border-box; }
+
+.xm-frost-window {
+  --xm-clear:  0;               /* overwritten by the script */
+  --xm-frame:  #f4efe6;
+  --xm-frame-2:#cdbfa8;
+  --xm-frost:  #e9f3fc;
+  --xm-ice:    #9fd3ff;
+  --xm-pane:   #eef5fc;
+  --xm-ink:    #1b2f4a;
+  --xm-night:  #0c1d36;
+  --xm-dusk:   #23477a;
+  --xm-lamp:   #ffd27a;
+
+  display: inline-grid;
+  gap: 0.4rem;
+  color: inherit;
+  font: inherit;
+}
+
+.xm-frost-window__label {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* --- The frame: two panes, a painted sash between them ------------------- */
+
+.xm-frost-window__frame {
+  display: grid;
+  gap: 8px;
+  width: 22rem;
+  max-width: 100%;
+  padding: 8px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, var(--xm-frame), var(--xm-frame-2));
+  /* A dark hairline so the cream frame keeps its edge on a light page. */
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent),
+              inset 0 1px 0 rgba(255, 255, 255, 0.7),
+              0 10px 22px rgba(0, 0, 0, 0.28);
+}
+
+/* --- The view outside ---------------------------------------------------- */
+
+.xm-frost-window__view {
+  position: relative;
+  display: block;
+  height: 5.2rem;
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.xm-frost-window__outside {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--xm-night), var(--xm-dusk));
+}
+
+.xm-frost-window__moon {
+  position: absolute;
+  top: 10px; right: 18%;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: #fdf6dc;
+  box-shadow: 0 0 12px rgba(253, 246, 220, 0.6);
+}
+
+.xm-frost-window__hills {
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 100%; height: 40%;
+}
+.xm-frost-window__hill-far  { fill: #c9dcef; }
+.xm-frost-window__hill-near { fill: #f4f8ff; }
+
+.xm-frost-window__cottage {
+  position: absolute;
+  left: 18%; bottom: 8px;
+}
+.xm-frost-window__cottage-wall  { fill: #5a3220; }
+.xm-frost-window__cottage-roof  { fill: #3a1f12; }
+.xm-frost-window__cottage-snow  { fill: #f4f8ff; }
+.xm-frost-window__cottage-light { fill: var(--xm-lamp); }
+
+.xm-frost-window__pine {
+  position: absolute;
+  left: 34%; bottom: 6px;
+  fill: #0f3d2e;
+}
+
+.xm-frost-window__flake {
+  position: absolute;
+  top: -6px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.9;
+  animation: xm-frost-window-fall 3.6s linear infinite;
+}
+
+.xm-frost-window__flake:nth-of-type(1 ) { left: 6%; width: 3px; height: 3px; animation-delay: -0.2s; }
+.xm-frost-window__flake:nth-of-type(2 ) { left: 18%; width: 4px; height: 4px; animation-delay: -1.9s; }
+.xm-frost-window__flake:nth-of-type(3 ) { left: 29%; width: 3px; height: 3px; animation-delay: -0.9s; }
+.xm-frost-window__flake:nth-of-type(4 ) { left: 41%; width: 5px; height: 5px; animation-delay: -2.6s; }
+.xm-frost-window__flake:nth-of-type(5 ) { left: 52%; width: 3px; height: 3px; animation-delay: -1.3s; }
+.xm-frost-window__flake:nth-of-type(6 ) { left: 63%; width: 4px; height: 4px; animation-delay: -0.5s; }
+.xm-frost-window__flake:nth-of-type(7 ) { left: 72%; width: 3px; height: 3px; animation-delay: -2.2s; }
+.xm-frost-window__flake:nth-of-type(8 ) { left: 81%; width: 5px; height: 5px; animation-delay: -1.6s; }
+.xm-frost-window__flake:nth-of-type(9 ) { left: 90%; width: 3px; height: 3px; animation-delay: -0.8s; }
+.xm-frost-window__flake:nth-of-type(10) { left: 96%; width: 4px; height: 4px; animation-delay: -2.9s; }
+
+@keyframes xm-frost-window-fall {
+  0%   { transform: translate(0, 0); }
+  50%  { transform: translate(5px, 46px); }
+  100% { transform: translate(-2px, 92px); }
+}
+
+/* --- The frost ----------------------------------------------------------- */
+
+/* Feathery crystals over a milky film. Each line written thins it a little;
+   a trace is left in the corners even when the pane is "clear". */
+.xm-frost-window__frost {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 90% at 0 0, rgba(255, 255, 255, 0.9), transparent 70%),
+    radial-gradient(60% 90% at 100% 100%, rgba(255, 255, 255, 0.85), transparent 70%),
+    repeating-conic-gradient(from 20deg at 12% 20%, rgba(255, 255, 255, 0.24) 0 4deg, transparent 4deg 18deg),
+    repeating-conic-gradient(from 0deg at 86% 70%, rgba(255, 255, 255, 0.2) 0 3deg, transparent 3deg 15deg),
+    color-mix(in srgb, var(--xm-frost) 92%, var(--xm-ice));
+  opacity: calc(1 - var(--xm-clear) * 0.9);
+  transition: opacity 700ms ease;
+}
+
+/* --- The pane you write on ----------------------------------------------- */
+
+.xm-frost-window__input {
+  display: block;
+  width: 100%;
+  min-height: 4.8rem;
+  padding: 0.65rem 0.8rem;
+  border: 0;
+  border-radius: 4px;
+  background:
+    radial-gradient(80% 120% at 100% 0, rgba(255, 255, 255, 0.8), transparent 60%),
+    color-mix(in srgb, var(--xm-pane) 85%, var(--xm-ice));
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.18);
+  color: var(--xm-ink);
+  font: inherit;
+  line-height: 1.55;
+  resize: vertical;
+  transition: box-shadow 220ms ease;
+}
+
+.xm-frost-window__input::placeholder { color: var(--xm-ink); opacity: 0.55; font-style: italic; }
+
+.xm-frost-window__input:focus { outline: none; }
+
+.xm-frost-window__input:focus-visible {
+  outline: 3px solid #b87d00;
+  outline-offset: 3px;
+  /* A dark inner ring so the gold still shows against the pale frame. */
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.18), 0 0 0 2px var(--xm-ink);
+}
+
+/* --- Reduced motion: the snow hangs still and the frost clears at once. -- */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-frost-window__flake { animation: none; transform: translateY(40px); }
+  .xm-frost-window__frost,
+  .xm-frost-window__input { transition-duration: 1ms; }
+}
+
+/* --- Forced colours: there is no frost to see, so do not hide anything
+   behind one. -------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .xm-frost-window__view { display: none; }
+}

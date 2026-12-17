@@ -1,0 +1,263 @@
+/* Cookie Stepper — a number field beside a cookie. Count down and someone
+   takes a bite; count up and the cookie is whole again.
+
+   Native <input type="number"> with min/max/step: typing, arrow keys and
+   validation are all the browser's. The buttons exist because the native
+   spinners cannot be styled; the script calls stepUp/stepDown and works out
+   how many bites to show. */
+
+.xm-cookie-step,
+.xm-cookie-step *,
+.xm-cookie-step *::before,
+.xm-cookie-step *::after { box-sizing: border-box; }
+
+.xm-cookie-step {
+  --xm-cookie:   #d9a05b;
+  --xm-cookie-2: #a8692b;
+  --xm-chip:     #4a2716;
+  --xm-accent:   #c8102e;
+
+  display: inline-grid;
+  gap: 0.45rem;
+  color: inherit;
+  font: inherit;
+}
+
+.xm-cookie-step__label {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.xm-cookie-step__field {
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
+}
+
+.xm-cookie-step__btn {
+  width: 2.6rem;
+  min-height: 2.6rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 180ms ease, background 180ms ease, transform 120ms ease;
+}
+.xm-cookie-step__btn:hover {
+  border-color: var(--xm-accent);
+  background: color-mix(in srgb, var(--xm-accent) 12%, transparent);
+}
+.xm-cookie-step__btn:active { transform: scale(0.94); }
+.xm-cookie-step__btn:focus-visible { outline: 3px solid #b87d00; outline-offset: 2px; }
+.xm-cookie-step__btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* --- The well ------------------------------------------------------------ */
+
+.xm-cookie-step__well {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+.xm-cookie-step__input {
+  width: 3rem;
+  padding: 0.25rem 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.xm-cookie-step__input:focus-visible {
+  outline: 3px solid #b87d00;
+  outline-offset: 2px;
+}
+
+/* The native spinners are unstylable, and the buttons replace them. */
+.xm-cookie-step__input::-webkit-outer-spin-button,
+.xm-cookie-step__input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.xm-cookie-step__input { appearance: textfield; -moz-appearance: textfield; }
+
+.xm-cookie-step__hint { margin: 0; font-size: 0.74rem; opacity: 0.6; }
+
+/* Announcements for the buttons only; typing is already spoken. */
+.xm-cookie-step__status {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- The cookie ---------------------------------------------------------- */
+
+.xm-cookie-step__plate {
+  position: relative;
+  flex: none;
+  width: 28px; height: 28px;
+  pointer-events: none;
+}
+
+.xm-cookie-step__cookie {
+  position: absolute;
+  inset: 0;
+  /* The first layer is a thin rim in the page's ink, so a pale cookie holds
+     its edge on a cream page. It is painted, not a box-shadow, so the bites
+     cut through it too. */
+  background:
+    radial-gradient(closest-side, transparent calc(100% - 2px), color-mix(in srgb, currentColor 28%, transparent) calc(100% - 1.4px), transparent calc(100% - 0.6px)),
+    radial-gradient(circle at 30% 34%, var(--xm-chip) 0 7%, transparent 8%),
+    radial-gradient(circle at 64% 26%, var(--xm-chip) 0 6%, transparent 7%),
+    radial-gradient(circle at 46% 58%, var(--xm-chip) 0 8%, transparent 9%),
+    radial-gradient(circle at 74% 62%, var(--xm-chip) 0 6%, transparent 7%),
+    radial-gradient(circle at 30% 76%, var(--xm-chip) 0 5%, transparent 6%),
+    radial-gradient(circle at 38% 30%, color-mix(in srgb, var(--xm-cookie) 70%, white), var(--xm-cookie) 45%, var(--xm-cookie-2));
+  /* The round shape is a mask layer rather than border-radius: Chrome leaves
+     a hairline of the rounded edge showing through masked-out bites. */
+  -webkit-mask-image: radial-gradient(closest-side, #000 calc(100% - 0.8px), transparent);
+          mask-image: radial-gradient(closest-side, #000 calc(100% - 0.8px), transparent);
+  -webkit-mask-composite: source-in;
+          mask-composite: intersect;
+}
+
+/* Each bite is two overlapping circles cut out of the cookie, so the edge
+   is scalloped like teeth rather than a single round hole. Bites build up. */
+.xm-cookie-step__cookie[data-bites="1"] {
+  -webkit-mask-image:
+    radial-gradient(closest-side, #000 calc(100% - 0.8px), transparent),
+    radial-gradient(circle 7px at 95% 8%,  transparent 96%, #000),
+    radial-gradient(circle 5px at 70% -4%, transparent 96%, #000);
+          mask-image:
+    radial-gradient(closest-side, #000 calc(100% - 0.8px), transparent),
+    radial-gradient(circle 7px at 95% 8%,  transparent 96%, #000),
+    radial-gradient(circle 5px at 70% -4%, transparent 96%, #000);
+}
+
+.xm-cookie-step__cookie[data-bites="2"] {
+  -webkit-mask-image:
+    radial-gradient(closest-side, #000 calc(100% - 0.8px), transparent),
+    radial-gradient(circle 7px at 95% 8%,   transparent 96%, #000),
+    radial-gradient(circle 5px at 70% -4%,  transparent 96%, #000),
+    radial-gradient(circle 7px at 106% 58%, transparent 96%, #000),
+    radial-gradient(circle 5px at 98% 82%,  transparent 96%, #000);
+          mask-image:
+    radial-gradient(closest-side, #000 calc(100% - 0.8px), transparent),
+    radial-gradient(circle 7px at 95% 8%,   transparent 96%, #000),
+    radial-gradient(circle 5px at 70% -4%,  transparent 96%, #000),
+    radial-gradient(circle 7px at 106% 58%, transparent 96%, #000),
+    radial-gradient(circle 5px at 98% 82%,  transparent 96%, #000);
+}
+
+.xm-cookie-step__cookie[data-bites="3"] {
+  -webkit-mask-image:
+    radial-gradient(closest-side, #000 calc(100% - 0.8px), transparent),
+    radial-gradient(circle 7px at 95% 8%,   transparent 96%, #000),
+    radial-gradient(circle 5px at 70% -4%,  transparent 96%, #000),
+    radial-gradient(circle 7px at 106% 58%, transparent 96%, #000),
+    radial-gradient(circle 5px at 98% 82%,  transparent 96%, #000),
+    radial-gradient(circle 8px at 30% 106%, transparent 96%, #000),
+    radial-gradient(circle 6px at 56% 108%, transparent 96%, #000);
+          mask-image:
+    radial-gradient(closest-side, #000 calc(100% - 0.8px), transparent),
+    radial-gradient(circle 7px at 95% 8%,   transparent 96%, #000),
+    radial-gradient(circle 5px at 70% -4%,  transparent 96%, #000),
+    radial-gradient(circle 7px at 106% 58%, transparent 96%, #000),
+    radial-gradient(circle 5px at 98% 82%,  transparent 96%, #000),
+    radial-gradient(circle 8px at 30% 106%, transparent 96%, #000),
+    radial-gradient(circle 6px at 56% 108%, transparent 96%, #000);
+}
+
+.xm-cookie-step__cookie[data-bites="4"] {
+  -webkit-mask-image:
+    radial-gradient(closest-side, #000 calc(100% - 0.8px), transparent),
+    radial-gradient(circle 7px at 95% 8%,   transparent 96%, #000),
+    radial-gradient(circle 5px at 70% -4%,  transparent 96%, #000),
+    radial-gradient(circle 7px at 106% 58%, transparent 96%, #000),
+    radial-gradient(circle 5px at 98% 82%,  transparent 96%, #000),
+    radial-gradient(circle 8px at 30% 106%, transparent 96%, #000),
+    radial-gradient(circle 6px at 56% 108%, transparent 96%, #000),
+    radial-gradient(circle 9px at -8% 34%,  transparent 96%, #000),
+    radial-gradient(circle 6px at 4% 64%,   transparent 96%, #000);
+          mask-image:
+    radial-gradient(closest-side, #000 calc(100% - 0.8px), transparent),
+    radial-gradient(circle 7px at 95% 8%,   transparent 96%, #000),
+    radial-gradient(circle 5px at 70% -4%,  transparent 96%, #000),
+    radial-gradient(circle 7px at 106% 58%, transparent 96%, #000),
+    radial-gradient(circle 5px at 98% 82%,  transparent 96%, #000),
+    radial-gradient(circle 8px at 30% 106%, transparent 96%, #000),
+    radial-gradient(circle 6px at 56% 108%, transparent 96%, #000),
+    radial-gradient(circle 9px at -8% 34%,  transparent 96%, #000),
+    radial-gradient(circle 6px at 4% 64%,   transparent 96%, #000);
+}
+
+/* Crumbs wait at the edge of the last bite and fall when one is taken. */
+.xm-cookie-step__crumb {
+  position: absolute;
+  top: 60%; left: 70%;
+  width: 4px; height: 4px;
+  border-radius: 40%;
+  background: var(--xm-cookie-2);
+  opacity: 0;
+}
+.xm-cookie-step__crumb:nth-of-type(2) { left: 40%; width: 3px; height: 3px; --xm-dx: -5px; }
+.xm-cookie-step__crumb:nth-of-type(3) { left: 58%; --xm-dx: 4px; }
+
+.xm-cookie-step[data-chomp] .xm-cookie-step__cookie {
+  animation: xm-cookie-step-chomp 360ms ease-out;
+}
+.xm-cookie-step[data-chomp] .xm-cookie-step__crumb {
+  animation: xm-cookie-step-crumb 560ms cubic-bezier(.4, 0, .9, .6);
+}
+.xm-cookie-step[data-chomp] .xm-cookie-step__crumb:nth-of-type(odd) { animation-delay: 60ms; }
+
+.xm-cookie-step[data-restore] .xm-cookie-step__cookie {
+  animation: xm-cookie-step-restore 380ms cubic-bezier(.34, 1.6, .64, 1);
+}
+
+@keyframes xm-cookie-step-chomp {
+  0%   { transform: rotate(0deg)  scale(1); }
+  35%  { transform: rotate(-9deg) scale(0.92); }
+  70%  { transform: rotate(4deg)  scale(1.02); }
+  100% { transform: rotate(0deg)  scale(1); }
+}
+
+@keyframes xm-cookie-step-crumb {
+  0%   { transform: translate(0, 0); opacity: 1; }
+  100% { transform: translate(var(--xm-dx, 2px), 18px) rotate(90deg); opacity: 0; }
+}
+
+@keyframes xm-cookie-step-restore {
+  0%   { transform: scale(0.8);  opacity: 0.6; }
+  100% { transform: scale(1);    opacity: 1; }
+}
+
+/* --- Reduced motion: the bites still come and go, nothing jumps. -------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-cookie-step[data-chomp] .xm-cookie-step__cookie,
+  .xm-cookie-step[data-chomp] .xm-cookie-step__crumb,
+  .xm-cookie-step[data-restore] .xm-cookie-step__cookie { animation: none; }
+  .xm-cookie-step__btn { transition-duration: 1ms; }
+}
+
+/* --- Forced colours: gradients are discarded, so the cookie would vanish
+       or turn into a blank disc. The number is the state; drop the cookie. */
+
+@media (forced-colors: active) {
+  .xm-cookie-step__plate { display: none; }
+  .xm-cookie-step__btn:disabled { color: GrayText; border-color: GrayText; }
+}

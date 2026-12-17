@@ -1,0 +1,153 @@
+/* Candy Cane Slider — the track is a candy cane, hook and all, and the thumb
+   is a peppermint swirl. Both are drawn with gradients: no images, no
+   JavaScript. Grab the mint and it spins. */
+
+.xm-candy-cane,
+.xm-candy-cane *,
+.xm-candy-cane *::before,
+.xm-candy-cane *::after { box-sizing: border-box; }
+
+.xm-candy-cane {
+  --xm-red:    #d7192f;
+  --xm-red-2:  #9e0c22;
+  --xm-sugar:  #fffaf4;
+  --xm-mint:   #2fa66a;
+
+  display: inline-grid;
+  gap: 0.5rem;
+  color: inherit;
+  font: inherit;
+}
+
+.xm-candy-cane__label {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* The hook sits at the left end and the straight of the cane is the track. */
+.xm-candy-cane__rail {
+  position: relative;
+  display: block;
+  width: 19rem;
+  padding: 30px 0 8px 30px;
+}
+
+/* Positioned so the hook's straight end (y = 40 in its viewBox) meets the
+   middle of the 30px-tall range, tucked 6px under the flat end of the track. */
+.xm-candy-cane__hook {
+  position: absolute;
+  left: -4px; top: 4px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.xm-candy-cane__hook path { fill: none; stroke-width: 12px; stroke-linecap: round; }
+.xm-candy-cane__hook .xm-candy-cane__hook-base   { stroke: var(--xm-sugar); }
+.xm-candy-cane__hook .xm-candy-cane__hook-stripe { stroke: var(--xm-red); stroke-dasharray: 6 6; stroke-linecap: butt; }
+
+/* A thin rim around the white sugar so it still reads on a light page. */
+.xm-candy-cane__hook { filter: drop-shadow(0 0 0.6px color-mix(in srgb, currentColor 70%, transparent)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3)); }
+
+.xm-candy-cane__input {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 30px;
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  appearance: none;
+}
+
+.xm-candy-cane__input:focus { outline: none; }
+.xm-candy-cane__input:focus-visible { outline: 3px solid #b87d00; outline-offset: 8px; border-radius: 8px; }
+
+/* --- The cane ------------------------------------------------------------ */
+
+/* Vendor pseudo-elements cannot be grouped — both copies are load-bearing. */
+.xm-candy-cane__input::-webkit-slider-runnable-track {
+  height: 12px;
+  border-radius: 0 6px 6px 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent 45%, rgba(0, 0, 0, 0.14)),
+    repeating-linear-gradient(-55deg, var(--xm-red) 0 6px, var(--xm-sugar) 6px 12px);
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent), 0 2px 3px rgba(0, 0, 0, 0.25);
+}
+.xm-candy-cane__input::-moz-range-track {
+  height: 12px;
+  border-radius: 0 6px 6px 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent 45%, rgba(0, 0, 0, 0.14)),
+    repeating-linear-gradient(-55deg, var(--xm-red) 0 6px, var(--xm-sugar) 6px 12px);
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent), 0 2px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* --- The peppermint ------------------------------------------------------ */
+
+.xm-candy-cane__input::-webkit-slider-thumb {
+  appearance: none;
+  width: 30px; height: 30px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--xm-sugar) 0 18%, transparent 19%),
+    radial-gradient(circle, transparent 0 60%, rgba(255, 255, 255, 0.35) 61% 66%, transparent 67%),
+    repeating-conic-gradient(from 10deg, var(--xm-red) 0 22deg, var(--xm-sugar) 22deg 45deg);
+  box-shadow: 0 0 0 2px var(--xm-red-2), 0 3px 7px rgba(0, 0, 0, 0.45);
+  cursor: grab;
+  transition: transform 220ms ease;
+}
+.xm-candy-cane__input::-moz-range-thumb {
+  width: 30px; height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--xm-sugar) 0 18%, transparent 19%),
+    radial-gradient(circle, transparent 0 60%, rgba(255, 255, 255, 0.35) 61% 66%, transparent 67%),
+    repeating-conic-gradient(from 10deg, var(--xm-red) 0 22deg, var(--xm-sugar) 22deg 45deg);
+  box-shadow: 0 0 0 2px var(--xm-red-2), 0 3px 7px rgba(0, 0, 0, 0.45);
+  cursor: grab;
+  transition: transform 220ms ease;
+}
+
+.xm-candy-cane__input:hover::-webkit-slider-thumb { transform: rotate(30deg) scale(1.06); }
+.xm-candy-cane__input:hover::-moz-range-thumb { transform: rotate(30deg) scale(1.06); }
+
+/* Grabbed: the mint keeps spinning until you let go. */
+.xm-candy-cane__input:active::-webkit-slider-thumb {
+  cursor: grabbing;
+  animation: xm-candy-cane-spin 900ms linear infinite;
+}
+.xm-candy-cane__input:active::-moz-range-thumb {
+  cursor: grabbing;
+  animation: xm-candy-cane-spin 900ms linear infinite;
+}
+
+@keyframes xm-candy-cane-spin {
+  from { transform: rotate(0deg) scale(1.08); }
+  to   { transform: rotate(360deg) scale(1.08); }
+}
+
+/* --- Reduced motion: the mint grows a touch when grabbed, but holds still. */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-candy-cane__input:hover::-webkit-slider-thumb { transform: none; }
+  .xm-candy-cane__input:hover::-moz-range-thumb { transform: none; }
+  .xm-candy-cane__input:active::-webkit-slider-thumb { animation: none; transform: scale(1.08); }
+  .xm-candy-cane__input:active::-moz-range-thumb { animation: none; transform: scale(1.08); }
+}
+
+/* --- Forced colours: the gradients vanish, so give the track and thumb
+   plain system colours that still show the value. ------------------------- */
+
+@media (forced-colors: active) {
+  .xm-candy-cane__hook { display: none; }
+  .xm-candy-cane__input::-webkit-slider-runnable-track { background: CanvasText; }
+  .xm-candy-cane__input::-moz-range-track { background: CanvasText; }
+  .xm-candy-cane__input::-webkit-slider-thumb { background: Highlight; }
+  .xm-candy-cane__input::-moz-range-thumb { background: Highlight; }
+}

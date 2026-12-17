@@ -1,0 +1,233 @@
+/* Ornament Tabs — each tab is a bauble hanging from a garland. The selected
+   one drops lower, swings and lights up.
+
+   Three real radios share a default name, so one no-script copy is one tab
+   stop and arrow keys move between ornaments. The local script gives each
+   instance a unique group name; the first panel is the fallback, while
+   capable browsers enhance switching with :has(). */
+
+.xm-ornament-tabs,
+.xm-ornament-tabs *,
+.xm-ornament-tabs *::before,
+.xm-ornament-tabs *::after { box-sizing: border-box; }
+
+.xm-ornament-tabs {
+  --xm-pine:    #1f7a4d;
+  --xm-pine-2:  #0f3d2e;
+  --xm-berry:   #e23b3b;
+  --xm-cap:     #f2c14e;
+  --xm-ball-1:  #c8102e;
+  --xm-ball-2:  #1f9a5e;
+  --xm-ball-3:  #e0a526;
+
+  display: grid;
+  gap: 0;
+  width: 27rem;
+  max-width: 100%;
+  color: inherit;
+  font: inherit;
+}
+
+.xm-ornament-tabs__row {
+  position: relative;
+  display: flex;
+  justify-content: space-around;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0 0.6rem 1rem;
+  border: 0;
+}
+
+.xm-ornament-tabs__legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The garland every ornament hangs from: pine twisted into a rope, with a
+   berry every so often. It sits above the strings so they vanish into it. */
+.xm-ornament-tabs__row::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 0; right: 0; top: 0;
+  height: 12px;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle, var(--xm-berry) 0 2.4px, transparent 3px) 6px 0 / 34px 12px repeat-x,
+    repeating-linear-gradient(65deg, var(--xm-pine) 0 3px, var(--xm-pine-2) 3px 5px, var(--xm-pine) 5px 7px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+}
+
+.xm-ornament-tabs__tab {
+  --xm-ball: var(--xm-ball-1);
+
+  position: relative;
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 24px 0.3rem 0.2rem;
+  font-size: 0.84rem;
+  text-align: center;
+  cursor: pointer;
+}
+.xm-ornament-tabs__tab:nth-of-type(2) { --xm-ball: var(--xm-ball-2); }
+.xm-ornament-tabs__tab:nth-of-type(3) { --xm-ball: var(--xm-ball-3); }
+
+.xm-ornament-tabs__input {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- The bauble ---------------------------------------------------------- */
+
+.xm-ornament-tabs__bauble {
+  position: relative;
+  width: 2.4rem; height: 2.4rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.75) 0 7%, transparent 26%),
+    radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--xm-ball) 85%, #fff), var(--xm-ball) 55%, color-mix(in srgb, var(--xm-ball) 55%, #000));
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
+  filter: saturate(0.55) brightness(0.8);
+  transform-origin: 50% -23px;     /* swing from where the string meets the garland */
+  transition: transform 320ms cubic-bezier(.3, 1.4, .5, 1), filter 260ms ease, box-shadow 260ms ease;
+  pointer-events: none;
+}
+/* The string, long enough to stay tied to the garland when the bauble drops. */
+.xm-ornament-tabs__bauble::before {
+  content: "";
+  position: absolute;
+  left: 50%; bottom: calc(100% + 4px);
+  width: 1px; height: 19px;
+  background: color-mix(in srgb, currentColor 55%, transparent);
+}
+/* The little gold cap. */
+.xm-ornament-tabs__bauble::after {
+  content: "";
+  position: absolute;
+  left: 50%; bottom: calc(100% - 2px);
+  width: 10px; height: 7px;
+  margin-left: -5px;
+  border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--xm-cap) 70%, #000), var(--xm-cap) 45%, color-mix(in srgb, var(--xm-cap) 50%, #fff));
+}
+
+.xm-ornament-tabs__tab:hover .xm-ornament-tabs__bauble {
+  transform: rotate(7deg);
+  filter: saturate(0.8) brightness(0.95);
+}
+
+/* Selected: the bauble drops lower, swings, and lights up from inside. */
+.xm-ornament-tabs__input:checked + .xm-ornament-tabs__bauble {
+  filter: none;
+  transform: translateY(8px);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--xm-ball) 50%, #fff),
+    0 0 18px 2px color-mix(in srgb, var(--xm-ball) 65%, transparent);
+  animation: xm-ornament-tabs-swing 1.3s ease-out,
+             xm-ornament-tabs-sway 4s ease-in-out 1.3s infinite;
+}
+
+.xm-ornament-tabs__input:checked ~ .xm-ornament-tabs__name {
+  font-weight: 700;
+  transform: translateY(8px);
+}
+
+.xm-ornament-tabs__name {
+  transition: transform 320ms cubic-bezier(.3, 1.4, .5, 1);
+}
+
+.xm-ornament-tabs__input:focus-visible + .xm-ornament-tabs__bauble {
+  outline: 3px solid #b87d00;
+  outline-offset: 3px;
+}
+
+@keyframes xm-ornament-tabs-swing {
+  0%   { transform: translateY(0) rotate(0); }
+  20%  { transform: translateY(9px) rotate(12deg); }
+  40%  { transform: translateY(8px) rotate(-8deg); }
+  60%  { transform: translateY(8px) rotate(5deg); }
+  80%  { transform: translateY(8px) rotate(-2deg); }
+  100% { transform: translateY(8px) rotate(0); }
+}
+
+@keyframes xm-ornament-tabs-sway {
+  0%, 100% { transform: translateY(8px) rotate(0); }
+  25%      { transform: translateY(8px) rotate(2deg); }
+  75%      { transform: translateY(8px) rotate(-2deg); }
+}
+
+/* --- Panels -------------------------------------------------------------- */
+
+.xm-ornament-tabs__panels {
+  padding: 1.1rem 1.1rem 1.2rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+.xm-ornament-tabs__panel { display: none; }
+.xm-ornament-tabs__panel:first-child { display: block; }
+.xm-ornament-tabs__panel p { margin: 0; line-height: 1.6; opacity: 0.85; }
+
+@keyframes xm-ornament-tabs-reveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* --- Reduced motion: the bauble still drops and lights, but does not swing. */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-ornament-tabs__bauble,
+  .xm-ornament-tabs__name { transition-duration: 1ms; }
+  .xm-ornament-tabs__input:checked + .xm-ornament-tabs__bauble { animation: none; }
+  .xm-ornament-tabs__tab:hover .xm-ornament-tabs__bauble { transform: none; }
+  .xm-ornament-tabs__tab:hover .xm-ornament-tabs__input:checked + .xm-ornament-tabs__bauble { transform: translateY(8px); }
+  .xm-ornament-tabs__panel { animation: none; }
+}
+
+@supports selector(:has(*)) {
+  /* Nth tab checked shows the nth panel. */
+  .xm-ornament-tabs:has(.xm-ornament-tabs__input:checked) .xm-ornament-tabs__panel { display: none; }
+
+  .xm-ornament-tabs:has(.xm-ornament-tabs__tab:nth-of-type(1) .xm-ornament-tabs__input:checked) .xm-ornament-tabs__panel:nth-child(1),
+  .xm-ornament-tabs:has(.xm-ornament-tabs__tab:nth-of-type(2) .xm-ornament-tabs__input:checked) .xm-ornament-tabs__panel:nth-child(2),
+  .xm-ornament-tabs:has(.xm-ornament-tabs__tab:nth-of-type(3) .xm-ornament-tabs__input:checked) .xm-ornament-tabs__panel:nth-child(3) {
+    display: block;
+    animation: xm-ornament-tabs-reveal 260ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xm-ornament-tabs__panel { animation: none !important; }
+  }
+}
+
+/* --- Forced colours (Windows High Contrast) ------------------------------
+   Backgrounds, gradients and shadows are all discarded in this mode, which
+   would leave the state drawn by .xm-ornament-tabs__bauble invisible. Hand
+   the native control back instead: less sparkle, but the state is
+   unambiguous. */
+
+@media (forced-colors: active) {
+  .xm-ornament-tabs__input {
+    position: static;
+    width: auto; height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+
+  .xm-ornament-tabs__bauble { display: none; }
+}

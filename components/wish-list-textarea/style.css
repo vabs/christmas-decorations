@@ -1,0 +1,191 @@
+/* Wish List Textarea — ruled letter paper with a red margin, a stamp in the
+   corner, and a pencil that starts scribbling as soon as you start writing.
+   No JavaScript.
+
+   The paper brings its own ink-on-cream colours: the letter is the
+   component, so it reads the same on any page. */
+
+.xm-wish-list,
+.xm-wish-list *,
+.xm-wish-list *::before,
+.xm-wish-list *::after { box-sizing: border-box; }
+
+.xm-wish-list {
+  --xm-paper:  #fffaf0;
+  --xm-paper-2:#f3ead6;
+  --xm-ink:    #23304a;
+  --xm-rule:   #9fc3e6;
+  --xm-margin: #e23b3b;
+  --xm-stamp:  #1f7a4d;
+  --xm-pencil: #f2c14e;
+
+  display: inline-grid;
+  gap: 0.4rem;
+  color: inherit;
+  font: inherit;
+}
+
+.xm-wish-list__label {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.xm-wish-list__sheet {
+  position: relative;
+  display: block;
+  width: 22rem;
+  max-width: 100%;
+  padding: 0.7rem 0.6rem 0.9rem 0;
+  border-radius: 3px;
+  background:
+    /* the red margin line */
+    linear-gradient(90deg, transparent 2.6rem, var(--xm-margin) 2.6rem calc(2.6rem + 1.5px), transparent calc(2.6rem + 1.5px)),
+    linear-gradient(170deg, var(--xm-paper), var(--xm-paper-2));
+  /* An edge for the cream paper on a light page. */
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent), 0 8px 16px rgba(0, 0, 0, 0.22);
+  color: var(--xm-ink);
+  transform: rotate(-0.6deg);
+}
+
+/* --- Heading and stamp --------------------------------------------------- */
+
+.xm-wish-list__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-left: 3.1rem;
+}
+
+.xm-wish-list__dear {
+  padding-top: 0.5rem;
+  font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", ui-rounded, cursive;
+  font-size: 1rem;
+}
+
+.xm-wish-list__stamp {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px; height: 44px;
+  margin-top: -2px;
+  /* Perforated edge: a dotted mask of the paper colour around a coloured
+     face. */
+  background:
+    linear-gradient(var(--xm-stamp), var(--xm-stamp)) 50% 50% / calc(100% - 8px) calc(100% - 8px) no-repeat,
+    radial-gradient(circle, var(--xm-paper-2) 0 2px, transparent 2.5px) -3px -3px / 6px 6px,
+    #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transform: rotate(4deg);
+}
+
+.xm-wish-list__stamp svg { display: block; }
+.xm-wish-list__stamp-tree  { fill: #bfe8cf; }
+.xm-wish-list__stamp-trunk { fill: #8a4b22; }
+.xm-wish-list__stamp-star  { fill: #ffd84d; }
+
+/* Wavy franking lines drawn across the stamp's corner. */
+.xm-wish-list__postmark {
+  position: absolute;
+  left: -16px; bottom: 2px;
+  width: 30px; height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--xm-ink) 55%, transparent);
+  opacity: 0.7;
+}
+
+/* --- The writing area ---------------------------------------------------- */
+
+.xm-wish-list__input {
+  display: block;
+  width: 100%;
+  min-height: 7.2rem;
+  margin: 0.2rem 0 0;
+  padding: 0 0.3rem 0 3.1rem;
+  border: 0;
+  border-radius: 2px;
+  /* Ruled lines that scroll with the text. */
+  background: repeating-linear-gradient(180deg, transparent 0 calc(1.8rem - 1px), var(--xm-rule) calc(1.8rem - 1px) 1.8rem);
+  background-attachment: local;
+  color: var(--xm-ink);
+  font: inherit;
+  font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", ui-rounded, cursive;
+  font-size: 0.98rem;
+  line-height: 1.8rem;
+  resize: vertical;
+}
+
+.xm-wish-list__input::placeholder { color: var(--xm-ink); opacity: 0.5; }
+
+.xm-wish-list__input:focus { outline: none; }
+
+.xm-wish-list__input:focus-visible {
+  outline: 3px solid #b87d00;
+  outline-offset: 3px;
+  /* A dark inner ring so the gold still shows against cream paper. */
+  box-shadow: 0 0 0 2px var(--xm-ink);
+}
+
+/* --- The pencil ---------------------------------------------------------- */
+
+.xm-wish-list__pencil {
+  position: absolute;
+  right: 24px; bottom: 8px;
+  transform: rotate(-28deg);
+  transform-origin: 0 50%;
+  opacity: 0.55;
+  transition: opacity 260ms ease;
+  pointer-events: none;
+}
+
+.xm-wish-list__pencil svg { display: block; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.25)); }
+.xm-wish-list__pencil-body   { fill: var(--xm-pencil); }
+.xm-wish-list__pencil-band   { fill: #b9b9c2; }
+.xm-wish-list__pencil-eraser { fill: #e98aa0; }
+.xm-wish-list__pencil-wood   { fill: #f0c99a; }
+.xm-wish-list__pencil-lead   { fill: #3a3a3a; }
+
+/* A few grey loops the pencil leaves behind. */
+.xm-wish-list__scribble {
+  position: absolute;
+  right: 62px; bottom: 8px;
+  width: 22px; height: 8px;
+  border-radius: 50%;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--xm-ink) 55%, transparent);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  pointer-events: none;
+}
+
+.xm-wish-list__sheet:focus-within .xm-wish-list__pencil {
+  opacity: 1;
+  animation: xm-wish-list-scribble 0.9s ease-in-out infinite;
+}
+
+.xm-wish-list__sheet:focus-within .xm-wish-list__scribble {
+  animation: xm-wish-list-trail 2.7s ease-out infinite;
+}
+
+@keyframes xm-wish-list-scribble {
+  0%, 100% { transform: rotate(-28deg) translate(0, 0); }
+  25%      { transform: rotate(-24deg) translate(-4px, -2px); }
+  50%      { transform: rotate(-31deg) translate(-8px, 1px); }
+  75%      { transform: rotate(-25deg) translate(-3px, 2px); }
+}
+
+@keyframes xm-wish-list-trail {
+  0%   { opacity: 0;   transform: scaleX(0); }
+  30%  { opacity: 0.9; transform: scaleX(1); }
+  80%  { opacity: 0.9; transform: scaleX(1); }
+  100% { opacity: 0;   transform: scaleX(1); }
+}
+
+/* --- Reduced motion: the pencil darkens, ready, but does not scribble. --- */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-wish-list__sheet:focus-within .xm-wish-list__pencil,
+  .xm-wish-list__sheet:focus-within .xm-wish-list__scribble { animation: none; }
+  .xm-wish-list__pencil { transition-duration: 1ms; }
+}

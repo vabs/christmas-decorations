@@ -71,7 +71,7 @@ export const COMPONENTS = [
     name: 'Tinsel Input',
     category: 'inputs',
     needsJs: false,
-    blurb: 'The underline is a strand of tinsel. It shimmers while the field has focus, and a glint runs along it as you type.',
+    blurb: 'The underline is a strand of tinsel. It sways while the field has focus, and once there is text, a glint keeps running along it.',
     tags: ['input', 'text', 'tinsel'],
   },
   {

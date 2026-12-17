@@ -1,0 +1,42 @@
+<!-- The hint is linked to the field with aria-describedby by the script, which
+     gives it a unique id at runtime, so the snippet ships with no fixed ids. -->
+<div class="xm-gingerbread-pass">
+  <span class="xm-gingerbread-pass__label" aria-hidden="true">Secret recipe</span>
+
+  <span class="xm-gingerbread-pass__field">
+    <input class="xm-gingerbread-pass__input" aria-label="Secret recipe" type="password" name="password"
+           minlength="8" autocomplete="current-password" placeholder="At least 8 characters">
+
+    <button class="xm-gingerbread-pass__toggle" type="button" aria-pressed="false" aria-label="Show password">
+      <svg class="xm-gingerbread-pass__man" viewBox="0 0 28 32" width="27" height="31" aria-hidden="true">
+        <path class="xm-gingerbread-pass__dough xm-gingerbread-pass__leg" d="M10.5 21.5 8.6 29.6"/>
+        <path class="xm-gingerbread-pass__dough xm-gingerbread-pass__leg xm-gingerbread-pass__leg--r" d="M17.5 21.5l1.9 8.1"/>
+        <rect class="xm-gingerbread-pass__body" x="8.8" y="12" width="10.4" height="12" rx="4"/>
+        <circle class="xm-gingerbread-pass__body" cx="14" cy="7.6" r="6"/>
+        <circle class="xm-gingerbread-pass__eye" cx="11.8" cy="7.2" r="0.95"/>
+        <circle class="xm-gingerbread-pass__eye" cx="16.2" cy="7.2" r="0.95"/>
+        <path class="xm-gingerbread-pass__icing" d="M11.6 9.9q2.4 1.9 4.8 0"/>
+        <circle class="xm-gingerbread-pass__gumdrop" cx="14" cy="15.4" r="1.05"/>
+        <circle class="xm-gingerbread-pass__gumdrop" cx="14" cy="19.2" r="1.05"/>
+        <path class="xm-gingerbread-pass__crack" d="M17.6 3.4l-2 3 1.6 1.4-1.8 2.8M15.6 16.8l-1.2 2.4 1.4 1.2-1 2.2"/>
+        <g class="xm-gingerbread-pass__arm">
+          <path class="xm-gingerbread-pass__edge" d="M10.5 14.5 4 18.5"/>
+          <path class="xm-gingerbread-pass__dough" d="M10.5 14.5 4 18.5"/>
+          <path class="xm-gingerbread-pass__icing" d="M4.9 16.3l1.4 2.4"/>
+        </g>
+        <g class="xm-gingerbread-pass__arm xm-gingerbread-pass__arm--r">
+          <path class="xm-gingerbread-pass__edge" d="M17.5 14.5l6.5 4"/>
+          <path class="xm-gingerbread-pass__dough" d="M17.5 14.5l6.5 4"/>
+          <path class="xm-gingerbread-pass__icing" d="M23.1 16.3l-1.4 2.4"/>
+        </g>
+        <circle class="xm-gingerbread-pass__crumb" cx="19" cy="27" r="1.1"/>
+        <circle class="xm-gingerbread-pass__crumb" cx="21.5" cy="24" r="0.8"/>
+        <circle class="xm-gingerbread-pass__crumb" cx="16" cy="26" r="0.7"/>
+        <circle class="xm-gingerbread-pass__crumb" cx="10" cy="24" r="0.9"/>
+      </svg>
+    </button>
+  </span>
+
+  <span class="xm-gingerbread-pass__hint">Eight characters. Gingerbread is fragile.</span>
+  <span class="xm-gingerbread-pass__status" role="status"></span>
+</div>

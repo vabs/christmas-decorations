@@ -1,0 +1,141 @@
+/* Gift Tag Select — a listbox rather than a dropdown, because an open
+   <select size="n"> is one of the few native list surfaces a page may style.
+   Every option is a brown-paper tag tied to a red string; the chosen one
+   flips round on the string to show its name in ink. No JavaScript. */
+
+.xm-gift-tag-select,
+.xm-gift-tag-select *,
+.xm-gift-tag-select *::before,
+.xm-gift-tag-select *::after { box-sizing: border-box; }
+
+.xm-gift-tag-select {
+  --xm-kraft:   #d9b98a;
+  --xm-kraft-2: #b8915c;
+  --xm-card:    #fbf6ea;
+  --xm-ink:     #3a2414;
+  --xm-string:  #c8102e;
+  --xm-holly:   #1f7a4d;
+
+  display: inline-grid;
+  gap: 0.4rem;
+  color: inherit;
+  font: inherit;
+}
+
+.xm-gift-tag-select__label {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* The string the tags hang from runs down the left edge. */
+.xm-gift-tag-select__line {
+  position: relative;
+  display: block;
+  padding: 4px 4px 4px 18px;
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.xm-gift-tag-select__line::before {
+  content: "";
+  position: absolute;
+  top: 6px; bottom: 6px; left: 8px;
+  width: 2px;
+  border-radius: 1px;
+  background: repeating-linear-gradient(180deg, var(--xm-string) 0 5px, color-mix(in srgb, var(--xm-string) 60%, white) 5px 7px);
+  pointer-events: none;
+}
+
+.xm-gift-tag-select__list {
+  display: block;
+  width: 100%;
+  min-width: 19rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--xm-ink);
+  font: inherit;
+  /* Four and a half tags tall, so the cut-off one says "there is more". */
+  height: calc(4.5 * (2.2rem + 5px));
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.xm-gift-tag-select__list:focus { outline: none; }
+
+.xm-gift-tag-select__list:focus-visible {
+  outline: 3px solid #b87d00;
+  outline-offset: 3px;
+}
+
+/* --- Tags ---------------------------------------------------------------- */
+
+.xm-gift-tag-select__list option {
+  position: relative;
+  margin: 0 0 5px;
+  padding: 0.45rem 0.9rem 0.45rem 1.9rem;
+  line-height: 1.3rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* Snipped corners on the left, where the string goes through. */
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 70%, 0 30%);
+  background:
+    /* the punched hole, with the string knotted through it */
+    radial-gradient(circle at 12px 50%, var(--xm-string) 0 2px, color-mix(in srgb, var(--xm-ink) 55%, transparent) 2.5px 4.5px, transparent 5px),
+    /* paper fibres */
+    repeating-linear-gradient(100deg, rgba(0, 0, 0, 0.04) 0 1px, transparent 1px 5px),
+    linear-gradient(180deg, var(--xm-kraft), var(--xm-kraft-2));
+  /* The back of the tag: the name shows through faintly. */
+  color: color-mix(in srgb, var(--xm-ink) 62%, transparent);
+  font-style: italic;
+  transform-origin: 0 50%;
+  transition: background 240ms ease, color 240ms ease, transform 240ms ease;
+}
+
+.xm-gift-tag-select__list option:hover {
+  color: var(--xm-ink);
+  transform: rotate(-1.5deg);
+}
+
+/* The chosen tag flips round to its written side: white card, holly
+   border, the name in bold ink. Chrome repaints the selected option in
+   system colours while the list has focus, hence the second selector. */
+.xm-gift-tag-select__list option:checked,
+.xm-gift-tag-select__list:focus option:checked {
+  background:
+    radial-gradient(circle at 12px 50%, var(--xm-string) 0 2px, color-mix(in srgb, var(--xm-ink) 55%, transparent) 2.5px 4.5px, transparent 5px),
+    linear-gradient(90deg, transparent 0 22px, var(--xm-holly) 22px 25px, transparent 25px),
+    linear-gradient(180deg, var(--xm-card), color-mix(in srgb, var(--xm-card) 85%, var(--xm-kraft)));
+  color: var(--xm-ink);
+  -webkit-text-fill-color: var(--xm-ink);
+  font-style: normal;
+  font-weight: 700;
+  animation: xm-gift-tag-select-flip 560ms cubic-bezier(.3, 1.4, .5, 1);
+}
+
+@keyframes xm-gift-tag-select-flip {
+  0%   { transform: perspective(500px) rotateX(-180deg); }
+  45%  { transform: perspective(500px) rotateX(-90deg); }
+  100% { transform: perspective(500px) rotateX(0deg); }
+}
+
+/* --- Reduced motion: the tag turns white at once, with no flip. ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-gift-tag-select__list option { transition-duration: 1ms; }
+  .xm-gift-tag-select__list option:hover { transform: none; }
+  .xm-gift-tag-select__list option:checked { animation: none; }
+}
+
+/* --- Forced colours: the system draws the selection itself; just make
+   sure the clipped corners do not hide it. --------------------------------- */
+
+@media (forced-colors: active) {
+  .xm-gift-tag-select__list option { clip-path: none; font-style: normal; }
+  .xm-gift-tag-select__list option:checked { -webkit-text-fill-color: currentColor; }
+}

@@ -1,0 +1,156 @@
+/* String Lights Button — a strand of bulbs wraps the border. Hover and they
+   light up in a chase around the edge, one after another, then a bright
+   pulse keeps running round the strand. No JavaScript. */
+
+.xm-lights-btn,
+.xm-lights-btn *,
+.xm-lights-btn *::before,
+.xm-lights-btn *::after { box-sizing: border-box; }
+
+.xm-lights-btn {
+  --xm-wire:   #2f6b4a;
+  --xm-socket: #1d4430;
+  --xm-red:    #ff4d4d;
+  --xm-gold:   #ffd84d;
+  --xm-green:  #3ddc84;
+  --xm-blue:   #5cc8ff;
+  --xm-unlit:  #6b7280;
+
+  position: relative;
+  isolation: isolate;
+  padding: 1rem 2.4rem;
+  border: 2px solid var(--xm-wire);
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 300ms ease, box-shadow 300ms ease, transform 200ms ease;
+}
+
+.xm-lights-btn:hover,
+.xm-lights-btn:focus-visible {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--xm-gold) 26%, transparent);
+}
+
+.xm-lights-btn:focus-visible {
+  outline: 3px solid #b87d00;
+  outline-offset: 16px;        /* clear of the bulbs */
+}
+
+.xm-lights-btn:active { transform: translateY(1px); }
+
+.xm-lights-btn__text { position: relative; z-index: 2; }
+
+/* --- The strand ---------------------------------------------------------
+   Sits exactly on the centre line of the border, which is the wire. Each
+   bulb is placed on that line by --xm-x / --xm-y and turned by --xm-a so its
+   glass points away from the button. */
+
+.xm-lights-btn__strand {
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.xm-lights-btn__bulb {
+  position: absolute;
+  left: var(--xm-x);
+  top: var(--xm-y);
+  width: 8px; height: 12px;
+  margin: -12px 0 0 -4px;          /* bottom centre (the socket) on the point */
+  transform-origin: 50% 100%;
+  transform: rotate(calc(var(--xm-a) + var(--xm-tilt, 0deg)));
+  --xm-c: var(--xm-red);
+}
+
+/* A strand is never quite straight. */
+.xm-lights-btn__bulb:nth-child(odd)  { --xm-tilt:  9deg; }
+.xm-lights-btn__bulb:nth-child(even) { --xm-tilt: -9deg; }
+
+.xm-lights-btn__bulb:nth-child(4n+2) { --xm-c: var(--xm-gold); }
+.xm-lights-btn__bulb:nth-child(4n+3) { --xm-c: var(--xm-green); }
+.xm-lights-btn__bulb:nth-child(4n+4) { --xm-c: var(--xm-blue); }
+
+.xm-lights-btn__bulb:nth-child(1) { --xm-x: 7%; --xm-y: 0%; --xm-a: 0deg; --xm-i: 0; }
+.xm-lights-btn__bulb:nth-child(2) { --xm-x: 21%; --xm-y: 0%; --xm-a: 0deg; --xm-i: 1; }
+.xm-lights-btn__bulb:nth-child(3) { --xm-x: 35%; --xm-y: 0%; --xm-a: 0deg; --xm-i: 2; }
+.xm-lights-btn__bulb:nth-child(4) { --xm-x: 50%; --xm-y: 0%; --xm-a: 0deg; --xm-i: 3; }
+.xm-lights-btn__bulb:nth-child(5) { --xm-x: 65%; --xm-y: 0%; --xm-a: 0deg; --xm-i: 4; }
+.xm-lights-btn__bulb:nth-child(6) { --xm-x: 79%; --xm-y: 0%; --xm-a: 0deg; --xm-i: 5; }
+.xm-lights-btn__bulb:nth-child(7) { --xm-x: 93%; --xm-y: 0%; --xm-a: 0deg; --xm-i: 6; }
+.xm-lights-btn__bulb:nth-child(8) { --xm-x: 100%; --xm-y: 30%; --xm-a: 90deg; --xm-i: 7; }
+.xm-lights-btn__bulb:nth-child(9) { --xm-x: 100%; --xm-y: 70%; --xm-a: 90deg; --xm-i: 8; }
+.xm-lights-btn__bulb:nth-child(10) { --xm-x: 93%; --xm-y: 100%; --xm-a: 180deg; --xm-i: 9; }
+.xm-lights-btn__bulb:nth-child(11) { --xm-x: 79%; --xm-y: 100%; --xm-a: 180deg; --xm-i: 10; }
+.xm-lights-btn__bulb:nth-child(12) { --xm-x: 65%; --xm-y: 100%; --xm-a: 180deg; --xm-i: 11; }
+.xm-lights-btn__bulb:nth-child(13) { --xm-x: 50%; --xm-y: 100%; --xm-a: 180deg; --xm-i: 12; }
+.xm-lights-btn__bulb:nth-child(14) { --xm-x: 35%; --xm-y: 100%; --xm-a: 180deg; --xm-i: 13; }
+.xm-lights-btn__bulb:nth-child(15) { --xm-x: 21%; --xm-y: 100%; --xm-a: 180deg; --xm-i: 14; }
+.xm-lights-btn__bulb:nth-child(16) { --xm-x: 7%; --xm-y: 100%; --xm-a: 180deg; --xm-i: 15; }
+.xm-lights-btn__bulb:nth-child(17) { --xm-x: 0%; --xm-y: 70%; --xm-a: -90deg; --xm-i: 16; }
+.xm-lights-btn__bulb:nth-child(18) { --xm-x: 0%; --xm-y: 30%; --xm-a: -90deg; --xm-i: 17; }
+
+/* The socket. */
+.xm-lights-btn__bulb::before {
+  content: "";
+  position: absolute;
+  left: 1.5px; bottom: 0;
+  width: 5px; height: 4.5px;
+  border-radius: 1px 1px 1.5px 1.5px;
+  background: var(--xm-socket);
+}
+
+/* The glass, unlit: a dull, greyed-down version of its colour. */
+.xm-lights-btn__bulb::after,
+.xm-lights-btn__glow {
+  content: "";
+  position: absolute;
+  left: 0; top: 0;
+  width: 8px; height: 9px;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+}
+
+.xm-lights-btn__bulb::after {
+  background:
+    radial-gradient(circle at 38% 30%, rgba(255, 255, 255, 0.45) 0 14%, transparent 30%),
+    color-mix(in srgb, var(--xm-c) 40%, var(--xm-unlit));
+  box-shadow: inset 0 -1px 1px rgba(0, 0, 0, 0.25);
+}
+
+/* The glass, lit. Only its opacity and scale ever animate. */
+.xm-lights-btn__glow {
+  z-index: 1;
+  background: radial-gradient(circle at 40% 32%, #fff 0 16%, var(--xm-c) 58%);
+  box-shadow:
+    0 0 5px 1px var(--xm-c),
+    0 0 14px 3px color-mix(in srgb, var(--xm-c) 45%, transparent);
+  opacity: 0;
+}
+
+/* The chase: each bulb is 0.1s behind the one before, and 18 bulbs make one
+   1.8s lap. Before its delay a bulb is still dark, so the first lap switches
+   them on one by one; after that a bright pulse keeps running round. */
+.xm-lights-btn:hover .xm-lights-btn__glow,
+.xm-lights-btn:focus-visible .xm-lights-btn__glow {
+  animation: xm-lights-chase 1.8s linear calc(var(--xm-i) * 0.1s) infinite;
+}
+
+@keyframes xm-lights-chase {
+  0%   { opacity: 1;    transform: scale(1.25); }
+  22%  { opacity: 0.55; transform: scale(1); }
+  100% { opacity: 0.55; transform: scale(1); }
+}
+
+/* --- Reduced motion: no chase, the whole strand simply comes on. -------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-lights-btn { transition-duration: 1ms; }
+
+  .xm-lights-btn:hover .xm-lights-btn__glow,
+  .xm-lights-btn:focus-visible .xm-lights-btn__glow { animation: none; opacity: 1; }
+}

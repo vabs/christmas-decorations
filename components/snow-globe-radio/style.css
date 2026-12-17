@@ -1,0 +1,230 @@
+/* Snow Globe Radio Group — every option is a snow globe. Choose one and it
+   gets a shake, and the snow swirls up and settles again. Real
+   <input type="radio"> underneath: arrow keys, forms and screen readers all
+   behave normally. No JavaScript. */
+
+.xm-globe-radio,
+.xm-globe-radio *,
+.xm-globe-radio *::before,
+.xm-globe-radio *::after { box-sizing: border-box; }
+
+.xm-globe-radio {
+  --xm-sky:    #2d5f8f;
+  --xm-sky-2:  #9fd3ff;
+  --xm-snow:   #f4f8ff;
+  --xm-base:   #b5651d;
+  --xm-base-2: #5a3220;
+  --xm-gold:   #f2c14e;
+  --xm-pine:   #1f7a4d;
+  --xm-berry:  #c8102e;
+
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 1rem 1.15rem 1.1rem;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 14px;
+  /* Inherit the host page's text colour — never assume a dark background. */
+  color: inherit;
+  font: inherit;
+}
+
+.xm-globe-radio__legend {
+  padding-inline: 0.45rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+.xm-globe-radio__option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.xm-globe-radio__input {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- The globe ---------------------------------------------------------- */
+
+.xm-globe-radio__globe {
+  position: relative;
+  flex: none;
+  width: 40px; height: 46px;
+  border-radius: 12px;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  transition: transform 220ms ease;
+}
+
+.xm-globe-radio__dome {
+  position: absolute;
+  top: 0; left: 2px;
+  width: 36px; height: 36px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, var(--xm-sky-2), var(--xm-sky) 85%);
+  /* The rim light: a pale glass edge plus a currentColor ring, so the globe
+     holds its outline on a dark page and on a light one. */
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55),
+              inset 0 -5px 8px rgba(0, 0, 0, 0.25),
+              0 0 0 1px color-mix(in srgb, currentColor 35%, transparent);
+}
+
+/* A drift of snow on the floor of the globe. */
+.xm-globe-radio__dome::before {
+  content: "";
+  position: absolute;
+  left: -4px; right: -4px; bottom: -6px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--xm-snow);
+}
+
+/* The highlight on the glass, painted last so it sits over the scene. */
+.xm-globe-radio__dome::after {
+  content: "";
+  position: absolute;
+  top: 4px; left: 6px;
+  width: 9px; height: 13px;
+  border-radius: 50%;
+  border-left: 2px solid rgba(255, 255, 255, 0.75);
+  transform: rotate(18deg);
+}
+
+.xm-globe-radio__scene {
+  position: absolute;
+  left: 7px; bottom: 5px;
+  overflow: visible;
+}
+
+.xm-globe-radio__base {
+  position: absolute;
+  left: 3px; bottom: 0;
+  width: 34px; height: 12px;
+  border-radius: 3px 3px 5px 5px;
+  background: linear-gradient(var(--xm-gold) 0 2.5px, var(--xm-base) 2.5px 72%, var(--xm-base-2) 72%);
+  clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+}
+
+/* --- The scenes --------------------------------------------------------- */
+
+.xm-globe-radio__pine  { fill: var(--xm-pine); stroke: #0f3d2e; stroke-width: 0.8; stroke-linejoin: round; }
+.xm-globe-radio__trunk { fill: var(--xm-base-2); }
+.xm-globe-radio__star  { fill: var(--xm-gold); }
+
+.xm-globe-radio__snow-body { fill: var(--xm-snow); stroke: #9fb4c8; stroke-width: 0.8; }
+.xm-globe-radio__hat   { fill: none; stroke: #1b1b22; stroke-width: 1.8; stroke-linecap: round; }
+.xm-globe-radio__nose  { fill: #f08a24; }
+.xm-globe-radio__scarf { fill: none; stroke: var(--xm-berry); stroke-width: 1.8; stroke-linecap: round; }
+
+.xm-globe-radio__wall    { fill: var(--xm-base); stroke: var(--xm-base-2); stroke-width: 0.8; }
+.xm-globe-radio__roof    { fill: none; stroke: var(--xm-snow); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.xm-globe-radio__window  { fill: #ffd84d; }
+.xm-globe-radio__door    { fill: var(--xm-base-2); }
+.xm-globe-radio__chimney { fill: var(--xm-base-2); }
+
+/* --- The snow ----------------------------------------------------------
+   At rest every flake lies on the drift. Each has its own --xm-dx / --xm-up,
+   which the swirl reads, so one keyframe sends eight flakes eight ways. */
+
+.xm-globe-radio__flake {
+  position: absolute;
+  bottom: 5px;
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: var(--xm-snow);
+  box-shadow: 0 0 0 0.5px rgba(80, 110, 150, 0.35);
+}
+
+.xm-globe-radio__flake:nth-of-type(1) { left: 6px;  --xm-dx:  9px;  --xm-up: 22px; }
+.xm-globe-radio__flake:nth-of-type(2) { left: 10px; --xm-dx: -5px;  --xm-up: 26px; bottom: 6px; }
+.xm-globe-radio__flake:nth-of-type(3) { left: 14px; --xm-dx:  7px;  --xm-up: 18px; }
+.xm-globe-radio__flake:nth-of-type(4) { left: 17px; --xm-dx: -10px; --xm-up: 25px; bottom: 4px; }
+.xm-globe-radio__flake:nth-of-type(5) { left: 20px; --xm-dx:  6px;  --xm-up: 27px; }
+.xm-globe-radio__flake:nth-of-type(6) { left: 23px; --xm-dx: -8px;  --xm-up: 20px; bottom: 6px; }
+.xm-globe-radio__flake:nth-of-type(7) { left: 26px; --xm-dx:  4px;  --xm-up: 24px; }
+.xm-globe-radio__flake:nth-of-type(8) { left: 29px; --xm-dx: -9px;  --xm-up: 19px; bottom: 4px; }
+
+/* --- States ------------------------------------------------------------- */
+
+.xm-globe-radio__option:hover .xm-globe-radio__globe { transform: rotate(-5deg); }
+
+.xm-globe-radio__input:checked + .xm-globe-radio__globe {
+  animation: xm-globe-radio-shake 620ms ease-in-out;
+}
+
+.xm-globe-radio__input:checked + .xm-globe-radio__globe .xm-globe-radio__dome {
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55),
+              inset 0 -5px 8px rgba(0, 0, 0, 0.25),
+              0 0 0 2px var(--xm-gold),
+              0 0 14px color-mix(in srgb, var(--xm-gold) 55%, transparent);
+}
+
+/* Up in a flurry with the shake, then a slow drift back down to the floor. */
+.xm-globe-radio__input:checked + .xm-globe-radio__globe .xm-globe-radio__flake {
+  animation: xm-globe-radio-swirl var(--xm-drift, 2.6s) cubic-bezier(.25, .7, .4, 1) 120ms both;
+}
+.xm-globe-radio__flake:nth-of-type(even) { --xm-drift: 3s; }
+
+/* Weight rather than colour, so the "on" state reads on any background. */
+.xm-globe-radio__input:checked ~ .xm-globe-radio__text { font-weight: 600; }
+
+.xm-globe-radio__input:focus-visible + .xm-globe-radio__globe {
+  outline: 3px solid #b87d00;
+  outline-offset: 3px;
+}
+
+@keyframes xm-globe-radio-shake {
+  0%, 100% { transform: rotate(0deg); }
+  15%      { transform: rotate(-12deg) translateX(-2px); }
+  35%      { transform: rotate(10deg)  translateX(2px); }
+  55%      { transform: rotate(-7deg); }
+  75%      { transform: rotate(4deg); }
+}
+
+@keyframes xm-globe-radio-swirl {
+  0%   { transform: translate(0, 0); }
+  18%  { transform: translate(var(--xm-dx), calc(var(--xm-up) * -1)); }
+  38%  { transform: translate(calc(var(--xm-dx) * -0.8), calc(var(--xm-up) * -0.85)) rotate(90deg); }
+  62%  { transform: translate(calc(var(--xm-dx) * 0.5), calc(var(--xm-up) * -0.5)); }
+  82%  { transform: translate(calc(var(--xm-dx) * -0.2), calc(var(--xm-up) * -0.18)); }
+  100% { transform: translate(0, 0); }
+}
+
+/* --- Reduced motion: the chosen globe is ringed in gold, nothing shakes. - */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-globe-radio__input:checked + .xm-globe-radio__globe,
+  .xm-globe-radio__input:checked + .xm-globe-radio__globe .xm-globe-radio__flake { animation: none; }
+  .xm-globe-radio__globe { transition-duration: 1ms; }
+  .xm-globe-radio__option:hover .xm-globe-radio__globe { transform: none; }
+}
+
+/* --- Forced colours (Windows High Contrast) ------------------------------
+   Backgrounds, gradients and shadows are all discarded in this mode, which
+   would leave the state drawn by .xm-globe-radio__globe invisible. Hand the
+   native control back instead: less atmosphere, but the state is
+   unambiguous. */
+
+@media (forced-colors: active) {
+  .xm-globe-radio__input {
+    position: static;
+    width: auto; height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+
+  .xm-globe-radio__globe { display: none; }
+}

@@ -1,0 +1,70 @@
+/* Festive Accents — the cheapest theming in the set.
+
+   accent-color repaints checkboxes, radios, ranges and progress bars without
+   replacing any of them, so every native behaviour survives untouched.
+   caret-color turns the text cursor berry red. The gold focus ring ties
+   them together.
+
+   Use this when you want the page to feel festive but the controls to stay
+   exactly as accessible as the browser shipped them. No JavaScript. */
+
+.xm-festive,
+.xm-festive *,
+.xm-festive *::before,
+.xm-festive *::after { box-sizing: border-box; }
+
+.xm-festive {
+  --xm-accent: #1f7a4d;
+  --xm-caret:  #e23b3b;
+  --xm-glow:   #ffd84d;
+
+  /* The three lines that do all the work. */
+  accent-color: var(--xm-accent);
+  caret-color: var(--xm-caret);
+
+  display: grid;
+  gap: 0.7rem;
+  width: 22rem;
+  max-width: 100%;
+  color: inherit;
+  font: inherit;
+}
+
+.xm-festive :focus-visible {
+  outline: 3px solid var(--xm-glow);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Everything below is only here to lay the demo out; none of it themes the
+   controls. */
+.xm-festive__row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+}
+
+.xm-festive__row input[type="checkbox"],
+.xm-festive__row input[type="radio"] { width: 1.05rem; height: 1.05rem; }
+
+.xm-festive__row input[type="range"] { width: 100%; }
+
+.xm-festive__row input[type="text"] {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  color: inherit;
+  font: inherit;
+}
+.xm-festive__row input[type="text"]::placeholder { color: inherit; opacity: 0.55; }
+
+.xm-festive__progress { width: 100%; height: 0.8rem; }
+
+/* Nothing here animates; the block is kept so the snippet stays honest if
+   you add motion of your own. */
+@media (prefers-reduced-motion: reduce) {
+  .xm-festive { animation: none; }
+}

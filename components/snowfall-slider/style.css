@@ -1,0 +1,199 @@
+/* Snowfall Slider — from a few stray flakes to a blizzard. The further you
+   drag, the more flakes join in, the faster they fall and the deeper the
+   drift piles up behind the track.
+
+   CSS cannot read a range's value, so the companion script publishes it as
+   --xm-val (0–1) and every visual below is derived from that one number.
+   Without the script the range works as normal over a light flurry. */
+
+.xm-snowfall,
+.xm-snowfall *,
+.xm-snowfall *::before,
+.xm-snowfall *::after { box-sizing: border-box; }
+
+.xm-snowfall {
+  --xm-val:   0.4;              /* overwritten by the script */
+  --xm-snow:  #f4f8ff;
+  --xm-ice:   #9fd3ff;
+  --xm-night: #16304f;
+  --xm-sky:   #0a1628;
+
+  display: inline-grid;
+  gap: 0.4rem;
+  color: inherit;
+  font: inherit;
+}
+
+.xm-snowfall__label {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.xm-snowfall__window {
+  position: relative;
+  display: block;
+  width: 19rem;
+  padding: 3.4rem 0.85rem 0.85rem;
+  overflow: hidden;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--xm-sky), var(--xm-night));
+  /* A pale rim so the night sky has an edge on a dark page. */
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 8px 18px rgba(0, 0, 0, 0.25);
+}
+
+/* --- The snow ------------------------------------------------------------ */
+
+.xm-snowfall__sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.xm-snowfall__flake {
+  position: absolute;
+  top: -8px;
+  border-radius: 50%;
+  background: var(--xm-snow);
+  box-shadow: 0 0 4px color-mix(in srgb, var(--xm-ice) 80%, transparent);
+  /* Flake n only shows once the value has passed its threshold: two flakes
+     at zero, all sixteen at the top of the range. */
+  opacity: clamp(0, calc(var(--xm-val) * 14 + 3 - var(--xm-i)), 1);
+  /* More snow, faster snow. */
+  animation: xm-snowfall-fall calc(4.2s - var(--xm-val) * 2.8s) linear var(--xm-delay, 0s) infinite;
+  transition: opacity 400ms ease;
+}
+
+.xm-snowfall__flake:nth-child(1 ) { --xm-i: 1 ; left: 8%; width: 4px; height: 4px; --xm-delay: -2.84s; --xm-sway: 10px; }
+.xm-snowfall__flake:nth-child(2 ) { --xm-i: 2 ; left: 71%; width: 3px; height: 3px; --xm-delay: -0.22s; --xm-sway: -10px; }
+.xm-snowfall__flake:nth-child(3 ) { --xm-i: 3 ; left: 38%; width: 4px; height: 4px; --xm-delay: -1.75s; --xm-sway: -6px; }
+.xm-snowfall__flake:nth-child(4 ) { --xm-i: 4 ; left: 90%; width: 3px; height: 3px; --xm-delay: -0.26s; --xm-sway: 10px; }
+.xm-snowfall__flake:nth-child(5 ) { --xm-i: 5 ; left: 22%; width: 3px; height: 3px; --xm-delay: -0.72s; --xm-sway: 10px; }
+.xm-snowfall__flake:nth-child(6 ) { --xm-i: 6 ; left: 55%; width: 3px; height: 3px; --xm-delay: -2.48s; --xm-sway: -10px; }
+.xm-snowfall__flake:nth-child(7 ) { --xm-i: 7 ; left: 4%; width: 4px; height: 4px; --xm-delay: -1.89s; --xm-sway: -10px; }
+.xm-snowfall__flake:nth-child(8 ) { --xm-i: 8 ; left: 80%; width: 6px; height: 6px; --xm-delay: -1.76s; --xm-sway: -10px; }
+.xm-snowfall__flake:nth-child(9 ) { --xm-i: 9 ; left: 46%; width: 4px; height: 4px; --xm-delay: -0.14s; --xm-sway: -6px; }
+.xm-snowfall__flake:nth-child(10) { --xm-i: 10; left: 63%; width: 4px; height: 4px; --xm-delay: -1.26s; --xm-sway: -10px; }
+.xm-snowfall__flake:nth-child(11) { --xm-i: 11; left: 14%; width: 6px; height: 6px; --xm-delay: -0.93s; --xm-sway: -6px; }
+.xm-snowfall__flake:nth-child(12) { --xm-i: 12; left: 33%; width: 3px; height: 3px; --xm-delay: -1.74s; --xm-sway: -6px; }
+.xm-snowfall__flake:nth-child(13) { --xm-i: 13; left: 95%; width: 4px; height: 4px; --xm-delay: -0.29s; --xm-sway: -10px; }
+.xm-snowfall__flake:nth-child(14) { --xm-i: 14; left: 27%; width: 6px; height: 6px; --xm-delay: -0.18s; --xm-sway: -6px; }
+.xm-snowfall__flake:nth-child(15) { --xm-i: 15; left: 58%; width: 5px; height: 5px; --xm-delay: -2.04s; --xm-sway: 10px; }
+.xm-snowfall__flake:nth-child(16) { --xm-i: 16; left: 86%; width: 4px; height: 4px; --xm-delay: -1.4s; --xm-sway: 10px; }
+
+@keyframes xm-snowfall-fall {
+  0%   { transform: translate(0, 0); }
+  50%  { transform: translate(var(--xm-sway, 6px), 50px); }
+  100% { transform: translate(0, 104px); }
+}
+
+/* The drift at the foot of the window piles up with the value. */
+.xm-snowfall__drift {
+  position: absolute;
+  left: -6%; right: -6%; bottom: -2px;
+  height: 26px;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background:
+    radial-gradient(34% 90% at 18% 100%, var(--xm-snow) 60%, transparent 61%),
+    radial-gradient(30% 70% at 50% 100%, var(--xm-snow) 60%, transparent 61%),
+    radial-gradient(38% 80% at 80% 100%, var(--xm-snow) 60%, transparent 61%);
+  opacity: 0.9;
+  transform: scaleY(calc(0.25 + var(--xm-val) * 0.85));
+  transform-origin: 50% 100%;
+  transition: transform 200ms ease;
+  pointer-events: none;
+}
+
+/* --- The range itself ---------------------------------------------------- */
+
+.xm-snowfall__input {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  margin: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  appearance: none;
+}
+
+.xm-snowfall__input:focus { outline: none; }
+.xm-snowfall__input:focus-visible { outline: 3px solid #b87d00; outline-offset: 6px; border-radius: 6px; }
+
+/* Track — vendor pseudo-elements cannot be grouped, so the rule is written
+   twice on purpose. Deleting one silently breaks the other browser. */
+.xm-snowfall__input::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background:
+    linear-gradient(90deg,
+      var(--xm-ice) 0 calc(var(--xm-val) * 100%),
+      rgba(255, 255, 255, 0.22) calc(var(--xm-val) * 100%) 100%);
+  box-shadow: 0 0 0 1px rgba(10, 22, 40, 0.5);
+}
+.xm-snowfall__input::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background:
+    linear-gradient(90deg,
+      var(--xm-ice) 0 calc(var(--xm-val) * 100%),
+      rgba(255, 255, 255, 0.22) calc(var(--xm-val) * 100%) 100%);
+  box-shadow: 0 0 0 1px rgba(10, 22, 40, 0.5);
+}
+
+/* Thumb — a snowflake: three crossed bars on an icy disc. */
+.xm-snowfall__input::-webkit-slider-thumb {
+  appearance: none;
+  width: 28px; height: 28px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background:
+    linear-gradient(90deg,  transparent 44%, var(--xm-snow) 44% 56%, transparent 56%) 50% 50% / 80% 80% no-repeat,
+    linear-gradient(30deg,  transparent 46%, var(--xm-snow) 46% 54%, transparent 54%) 50% 50% / 80% 80% no-repeat,
+    linear-gradient(150deg, transparent 46%, var(--xm-snow) 46% 54%, transparent 54%) 50% 50% / 80% 80% no-repeat,
+    radial-gradient(circle at 35% 30%, #4f8fc4, #1d4f80);
+  box-shadow: 0 0 0 2px var(--xm-snow), 0 3px 8px rgba(0, 0, 0, 0.45);
+  cursor: grab;
+  transition: transform 300ms ease;
+}
+.xm-snowfall__input::-moz-range-thumb {
+  width: 28px; height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background:
+    linear-gradient(90deg,  transparent 44%, var(--xm-snow) 44% 56%, transparent 56%) 50% 50% / 80% 80% no-repeat,
+    linear-gradient(30deg,  transparent 46%, var(--xm-snow) 46% 54%, transparent 54%) 50% 50% / 80% 80% no-repeat,
+    linear-gradient(150deg, transparent 46%, var(--xm-snow) 46% 54%, transparent 54%) 50% 50% / 80% 80% no-repeat,
+    radial-gradient(circle at 35% 30%, #4f8fc4, #1d4f80);
+  box-shadow: 0 0 0 2px var(--xm-snow), 0 3px 8px rgba(0, 0, 0, 0.45);
+  cursor: grab;
+  transition: transform 300ms ease;
+}
+
+.xm-snowfall__input:hover::-webkit-slider-thumb { transform: rotate(30deg); }
+.xm-snowfall__input:hover::-moz-range-thumb { transform: rotate(30deg); }
+.xm-snowfall__input:active::-webkit-slider-thumb { cursor: grabbing; transform: rotate(60deg) scale(1.08); }
+.xm-snowfall__input:active::-moz-range-thumb { cursor: grabbing; transform: rotate(60deg) scale(1.08); }
+
+.xm-snowfall__scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  opacity: 0.6;
+}
+
+/* --- Reduced motion: the snow hangs in the air instead of falling. The
+   flake count and the drift still follow the value. ---------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-snowfall__flake { animation: none; transform: translateY(calc(var(--xm-i) * 4px + 12px)); }
+  .xm-snowfall__flake,
+  .xm-snowfall__drift { transition-duration: 1ms; }
+  .xm-snowfall__input:hover::-webkit-slider-thumb,
+  .xm-snowfall__input:active::-webkit-slider-thumb { transform: none; }
+  .xm-snowfall__input:hover::-moz-range-thumb,
+  .xm-snowfall__input:active::-moz-range-thumb { transform: none; }
+}

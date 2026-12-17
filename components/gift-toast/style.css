@@ -1,0 +1,238 @@
+/* Gift Toast — the notification arrives as a wrapped present, shakes twice
+   (what could it be?) and unfolds into a card. Driven by a checkbox, so there
+   is no JavaScript: its wrapping label summons and dismisses it.
+   role="status" means it is announced when it appears.
+
+   In a real app you would render the toast when something happens; the
+   markup and every animation below stay exactly the same. */
+
+.xm-gift-toast,
+.xm-gift-toast *,
+.xm-gift-toast *::before,
+.xm-gift-toast *::after { box-sizing: border-box; }
+
+.xm-gift-toast {
+  --xm-card:    #123d2d;
+  --xm-ink:     #f4f8ff;
+  --xm-edge:    #e23b3b;
+  --xm-paper:   #c8102e;
+  --xm-paper-2: #9e0c24;
+  --xm-ribbon:  #f2c14e;
+
+  position: relative;
+  display: inline-block;
+  padding-bottom: 6rem;          /* room for the toast to arrive in */
+  color: inherit;
+  font: inherit;
+}
+
+.xm-gift-toast__switch {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.xm-gift-toast__summon {
+  display: inline-block;
+  padding: 0.7rem 1.3rem;
+  border: 1px solid color-mix(in srgb, var(--xm-edge) 60%, transparent);
+  border-radius: 999px;
+  /* Nudged toward the text colour, so the label clears 4.5:1 on dark and
+     light pages alike. */
+  color: color-mix(in srgb, var(--xm-edge) 75%, currentColor);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 200ms ease, box-shadow 200ms ease;
+}
+
+.xm-gift-toast__summon:hover {
+  background: color-mix(in srgb, var(--xm-edge) 12%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--xm-edge) 25%, transparent);
+}
+
+.xm-gift-toast__switch:focus-visible + .xm-gift-toast__summon {
+  outline: 3px solid #b87d00;
+  outline-offset: 3px;
+}
+
+/* Already delivered: quieter, but not by opacity, which would also fade
+   the focus ring drawn on the same element. */
+.xm-gift-toast__switch:checked + .xm-gift-toast__summon {
+  border-style: dashed;
+  color: color-mix(in srgb, var(--xm-edge) 40%, currentColor);
+}
+
+/* --- The toast ----------------------------------------------------------- */
+
+.xm-gift-toast__toast {
+  position: absolute;
+  left: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  max-width: 20rem;
+  padding: 0.9rem 2.4rem 0.9rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--xm-ribbon) 45%, transparent);
+  border-left: 3px solid var(--xm-ribbon);
+  border-radius: 12px;
+  background: var(--xm-card);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+  color: var(--xm-ink);
+  opacity: 0;
+  transform: translateY(-70px) scale(0.4);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+
+.xm-gift-toast__switch:checked ~ .xm-gift-toast__toast {
+  pointer-events: auto;
+  animation: xm-gift-toast-arrive 1.5s cubic-bezier(.3, .8, .3, 1) forwards;
+}
+
+/* Dropped in, a little bounce, then two separate shakes with a pause
+   between them — the way you shake a present to guess what is inside. */
+@keyframes xm-gift-toast-arrive {
+  0%   { opacity: 0; transform: translateY(-70px) scale(0.4)  rotate(0deg); }
+  22%  { opacity: 1; transform: translateY(4px)   scale(1.03) rotate(0deg); }
+  30%  { opacity: 1; transform: translateY(0)     scale(1)    rotate(0deg); }
+  36%  { transform: rotate(-4deg); }
+  42%  { transform: rotate(4deg); }
+  48%  { transform: rotate(0deg); }
+  62%  { transform: rotate(0deg); }
+  68%  { transform: rotate(-4deg); }
+  74%  { transform: rotate(4deg); }
+  80%, 100% { opacity: 1; transform: none; }
+}
+
+/* --- The wrapping -------------------------------------------------------- */
+
+.xm-gift-toast__wrap {
+  position: absolute;
+  inset: -1px -1px -1px -3px;    /* over the border too */
+  pointer-events: none;
+}
+
+/* Two halves of paper meeting at the ribbon, each hinged on its outer
+   edge, so the present opens like a card being unfolded. */
+.xm-gift-toast__flap {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 50.5%;
+  background:
+    /* the ribbon: a band across, and half the band down the middle */
+    linear-gradient(180deg, transparent calc(50% - 5px), var(--xm-ribbon) calc(50% - 5px) calc(50% + 5px), transparent calc(50% + 5px)),
+    /* polka dots */
+    radial-gradient(circle, rgba(255, 255, 255, 0.55) 0 2px, transparent 2.5px) 0 0 / 14px 14px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.55) 0 2px, transparent 2.5px) 7px 7px / 14px 14px,
+    linear-gradient(160deg, var(--xm-paper), var(--xm-paper-2));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+  backface-visibility: hidden;
+}
+
+.xm-gift-toast__flap--l {
+  left: 0;
+  border-radius: 12px 0 0 12px;
+  box-shadow: inset -5px 0 0 var(--xm-ribbon);
+  transform-origin: left center;
+}
+.xm-gift-toast__flap--r {
+  right: 0;
+  border-radius: 0 12px 12px 0;
+  box-shadow: inset 5px 0 0 var(--xm-ribbon);
+  transform-origin: right center;
+}
+
+.xm-gift-toast__bow {
+  position: absolute;
+  left: 50%; top: -13px;
+  margin-left: -22px;
+  overflow: visible;
+  fill: var(--xm-ribbon);
+  stroke: color-mix(in srgb, var(--xm-ribbon) 55%, #5a3220);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+}
+
+/* After the second shake: the bow pops off and the paper folds open. */
+.xm-gift-toast__switch:checked ~ .xm-gift-toast__toast .xm-gift-toast__flap--l {
+  animation: xm-gift-toast-open-l 520ms cubic-bezier(.5, 0, .3, 1) 1.25s forwards;
+}
+.xm-gift-toast__switch:checked ~ .xm-gift-toast__toast .xm-gift-toast__flap--r {
+  animation: xm-gift-toast-open-r 520ms cubic-bezier(.5, 0, .3, 1) 1.25s forwards;
+}
+.xm-gift-toast__switch:checked ~ .xm-gift-toast__toast .xm-gift-toast__bow {
+  animation: xm-gift-toast-bow 480ms ease-out 1.15s forwards;
+}
+
+@keyframes xm-gift-toast-open-l {
+  0%   { opacity: 1; transform: perspective(500px) rotateY(0deg); }
+  80%  { opacity: 1; }
+  100% { opacity: 0; transform: perspective(500px) rotateY(-100deg); }
+}
+@keyframes xm-gift-toast-open-r {
+  0%   { opacity: 1; transform: perspective(500px) rotateY(0deg); }
+  80%  { opacity: 1; }
+  100% { opacity: 0; transform: perspective(500px) rotateY(100deg); }
+}
+@keyframes xm-gift-toast-bow {
+  0%   { opacity: 1; transform: translateY(0)     rotate(0deg)  scale(1); }
+  100% { opacity: 0; transform: translateY(-26px) rotate(25deg) scale(0.7); }
+}
+
+/* --- Card contents ------------------------------------------------------- */
+
+.xm-gift-toast__body { display: grid; gap: 0.15rem; }
+.xm-gift-toast__title { font-size: 0.95rem; }
+.xm-gift-toast__text { font-size: 0.84rem; opacity: 0.8; }
+
+.xm-gift-toast__close {
+  position: absolute;
+  top: 6px; right: 8px;
+  padding: 0.2rem 0.45rem;
+  border-radius: 6px;
+  color: var(--xm-ink);
+  font-size: 1.05rem;
+  line-height: 1;
+  opacity: 0.65;
+  cursor: pointer;
+  transition: opacity 160ms ease, background 160ms ease;
+}
+.xm-gift-toast__close:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* --- Reduced motion: it simply appears, already unwrapped. --------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-gift-toast__switch:checked ~ .xm-gift-toast__toast {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .xm-gift-toast__wrap { display: none; }
+  .xm-gift-toast__summon,
+  .xm-gift-toast__close { transition-duration: 1ms; }
+}
+
+/* --- Forced colours (Windows High Contrast) ------------------------------
+   Backgrounds, gradients and shadows are all discarded in this mode, which
+   would leave the state drawn by the decoration invisible. Hand the native
+   control back instead: less atmosphere, but the state is unambiguous. */
+
+@media (forced-colors: active) {
+  .xm-gift-toast__switch {
+    position: static;
+    width: auto; height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+  .xm-gift-toast__wrap { display: none; }
+  .xm-gift-toast__toast { border: 1px solid CanvasText; }
+}
