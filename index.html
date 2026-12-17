@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas UI — festive HTML controls to copy and paste</title>
+<meta name="description" content="A gallery of ordinary HTML form controls with Christmas micro-interactions. Every control is a standalone copy-paste snippet: no framework, no build step, no dependencies.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<a class="skip-link" href="#gallery">Skip to the controls</a>
+
+<header class="masthead">
+  <div class="masthead__inner">
+    <div class="masthead__intro">
+      <h1 class="masthead__title">Christmas UI</h1>
+      <p class="masthead__lede">
+        Native HTML controls with Christmas micro-interactions, each a standalone snippet you can
+        paste into any page. The real <code>&lt;input&gt;</code> stays underneath, so keyboards,
+        forms and screen readers keep working.
+      </p>
+    </div>
+    <nav class="masthead__links" aria-label="Project">
+      <a class="btn" href="dist/christmas-ui.css" download>Download all CSS</a>
+      <a class="btn" href="https://github.com/vabs/christmas-decorations" data-repo-link>Source on GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="filters" role="search" aria-label="Find a control">
+    <label class="filters__search">
+      <span class="filters__label">Search</span>
+      <input type="search" id="xm-search" placeholder="Name or tag, e.g. toggle" autocomplete="off">
+    </label>
+
+    <div class="filters__group">
+      <span class="filters__label" id="xm-chips-label">Category</span>
+      <div class="filters__chips" id="xm-chips" role="group" aria-labelledby="xm-chips-label"></div>
+    </div>
+
+    <div class="filters__group filters__options">
+      <span class="filters__label">Options</span>
+      <button type="button" class="option" id="xm-css-only" aria-pressed="false">
+        <span class="option__box" aria-hidden="true"></span>
+        CSS-only controls
+      </button>
+      <button type="button" class="option" id="xm-motion" aria-pressed="false">
+        <span class="option__box" aria-hidden="true"></span>
+        Pause animations
+      </button>
+    </div>
+
+    <p class="filters__count" id="xm-count" aria-live="polite"></p>
+  </aside>
+
+  <main id="gallery" class="gallery"></main>
+</div>
+
+<footer class="footer">
+  <p>
+    MIT licensed. Every snippet declares its colours as custom properties on its own root
+    class, so recolouring one means overriding two or three variables rather than forking the
+    stylesheet.
+  </p>
+  <p><a href="https://github.com/vabs/christmas-decorations">github.com/vabs/christmas-decorations</a></p>
+</footer>
+
+<p class="toast" id="xm-copy-status" aria-live="polite" aria-atomic="true"></p>
+
+<script type="module" src="assets/js/gallery.js"></script>
+</body>
+</html>

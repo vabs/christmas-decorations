@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas UI — preview harness</title>
+<style>
+  /* Deliberately minimal. Nothing here styles a component: this page exists to
+     prove each snippet stands on its own with only its own CSS loaded. */
+  body { margin: 0; font-family: system-ui, sans-serif; }
+  .bar { padding: 12px 20px; background: #222; color: #ddd; font-size: 13px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .bar a { color: #ff6b6b; }
+  .name { padding: 10px 20px 0; font: 600 13px/1.4 ui-monospace, monospace; color: #888; background: #eee; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; }
+  .panel { padding: 48px 32px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center; min-height: 150px; }
+  .panel > * { zoom: 1.6; }
+  .dark  { background: #0b1420; color: #eef4ff; }
+  .light { background: #f7f3ea; color: #1d2a22; }
+  .err   { color: #c1121f; font: 13px ui-monospace, monospace; }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <strong>Preview harness</strong>
+  <span>Each control on a dark and a light page with <em>only</em> its own stylesheet — no site CSS, no reset.</span>
+  <a href="index.html">← gallery</a>
+  <span id="filter"></span>
+</div>
+
+<main id="out"></main>
+
+<script type="module">
+import { COMPONENTS } from './assets/js/registry.js';
+
+const only = new URLSearchParams(location.search).get('c');
+const list = only ? COMPONENTS.filter((c) => c.slug === only) : COMPONENTS;
+document.getElementById('filter').textContent =
+  only ? `showing: ${only}` : `showing all ${list.length}`;
+
+const out = document.getElementById('out');
+
+function rewriteDemoInstance(html, suffix) {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+
+  const ids = new Map();
+  for (const el of template.content.querySelectorAll('[id]')) {
+    const next = `${el.id}--${suffix}`;
+    ids.set(el.id, next);
+    el.id = next;
+  }
+
+  for (const el of template.content.querySelectorAll('[for], [aria-labelledby], [aria-describedby]')) {
+    for (const attr of ['for', 'aria-labelledby', 'aria-describedby']) {
+      if (!el.hasAttribute(attr)) continue;
+      el.setAttribute(
+        attr,
+        el.getAttribute(attr).split(/\s+/).map((id) => ids.get(id) || id).join(' '),
+      );
+    }
+  }
+
+  for (const el of template.content.querySelectorAll('input[type="radio"][name]')) {
+    el.name += `--${suffix}`;
+  }
+
+  return template.innerHTML;
+}
+
+for (const c of list) {
+  const base = `components/${c.slug}/`;
+
+  const label = document.createElement('div');
+  label.className = 'name';
+  label.textContent = `${c.slug} — ${c.name}`;
+  out.append(label);
+
+  const pair = document.createElement('div');
+  pair.className = 'pair';
+  out.append(pair);
+
+  try {
+    const html = await (await fetch(base + 'demo.html', { cache: 'no-store' })).text();
+
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = base + 'style.css?t=' + Date.now();
+    document.head.append(link);
+
+    for (const theme of ['dark', 'light']) {
+      const panel = document.createElement('section');
+      panel.className = `panel ${theme}`;
+      const holder = document.createElement('div');
+      holder.innerHTML = rewriteDemoInstance(html, `${c.slug}-${theme}`);
+      panel.append(holder);
+      pair.append(panel);
+    }
+
+    if (c.needsJs) {
+      const js = await (await fetch(base + 'script.js', { cache: 'no-store' })).text();
+      const tag = document.createElement('script');
+      tag.textContent = js;
+      document.body.append(tag);
+    }
+  } catch (err) {
+    const e = document.createElement('div');
+    e.className = 'panel light err';
+    e.textContent = `${c.slug}: ${err.message}`;
+    pair.append(e);
+  }
+}
+</script>
+</body>
+</html>
