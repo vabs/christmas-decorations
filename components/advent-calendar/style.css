@@ -20,6 +20,8 @@
   --xm-recess: #2a160c;
 
   display: inline-block;
+  min-width: 0;
+  max-width: 100%;
   margin: 0;
   padding: 0.8rem 0.95rem 1rem;
   border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
@@ -41,7 +43,7 @@
 
 .xm-advent__grid {
   display: grid;
-  grid-template-columns: repeat(6, 2.4rem);
+  grid-template-columns: repeat(6, minmax(1.5rem, 2.4rem));
   /* The legend is wider than six doors; centring the doors also leaves room
      for an open door to swing out on the left without crossing the frame. */
   justify-content: center;

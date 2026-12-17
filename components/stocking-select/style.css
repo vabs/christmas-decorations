@@ -22,6 +22,8 @@
   --xm-brass:  #f2c14e;
 
   display: inline-grid;
+  width: min(19rem, 100%);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   color: inherit;
   font: inherit;
@@ -37,7 +39,7 @@
 .xm-stocking-select__hearth {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 3.2rem;
+  grid-template-columns: minmax(0, 1fr) 3.2rem;
   align-items: start;
   padding-top: 14px;           /* room for the mantel shelf */
 }
@@ -103,7 +105,7 @@
   z-index: 1;
   display: block;
   width: 100%;
-  min-width: 15rem;
+  min-width: 0;
   padding: 0.95rem 2.5rem 0.85rem 1rem;
   border: 0;
   border-radius: 0 0 12px 12px;

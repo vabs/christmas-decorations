@@ -20,18 +20,19 @@
 .xm-snowfall-btn *::after { box-sizing: border-box; }
 
 .xm-snowfall-btn {
-  --xm-night:     #15395a;
-  --xm-night-2:   #0b1d30;
+  --xm-night:     #286393;
+  --xm-night-2:   #113459;
   --xm-ice:       #9fd3ff;
   --xm-snow:      #f4f8ff;
   --xm-snow-rim:  rgba(64, 112, 160, 0.6);
 
   position: relative;
   isolation: isolate;
-  padding: 0.95rem 2.2rem;
+  padding: 1rem 1.85rem 0.9rem;
   border: 2px solid var(--xm-ice);
   border-radius: 14px;
   background: linear-gradient(180deg, var(--xm-night), var(--xm-night-2));
+  box-shadow: inset 0 -3px 0 #06172b55, 0 6px 16px #05173133;
   color: var(--xm-snow);
   font: inherit;
   font-weight: 700;
@@ -54,16 +55,31 @@
 
 .xm-snowfall-btn:active { transform: translateY(0) scale(0.98); }
 
-.xm-snowfall-btn__text { position: relative; z-index: 3; }
+.xm-snowfall-btn__text {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.xm-snowfall-btn__crystal {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
 
 /* --- The drift ----------------------------------------------------------
    A lumpy cap of snow sitting on the top edge. It grows slowly while the
-   snow falls, and melts away quickly when the pointer leaves. */
+   snow falls, then melts back to a thin layer. */
 
 .xm-snowfall-btn__drift {
   position: absolute;
-  left: 7px; right: 7px; top: -8px;
-  height: 11px;
+  left: 2px; right: 2px; top: -12px;
+  height: 16px;
   z-index: 2;
   border-radius: 6px 6px 3px 3px;
   background:
@@ -74,19 +90,29 @@
     linear-gradient(var(--xm-snow), var(--xm-snow)) bottom / 100% 45% no-repeat;
   /* A cool blue rim, so white snow still reads on a white page. */
   filter: drop-shadow(0 -1px 0 var(--xm-snow-rim)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
-  opacity: 0;
-  transform: scaleY(0);
+  transform: scaleY(0.58);
   transform-origin: 50% 100%;
-  transition: transform 500ms ease-in, opacity 400ms ease 120ms;
+  transition: transform 500ms ease-in;
   pointer-events: none;
 }
 
+.xm-snowfall-btn__drift::before,
+.xm-snowfall-btn__drift::after {
+  content: "";
+  position: absolute;
+  top: 90%; left: 11%;
+  width: 6px; height: 10px;
+  background: var(--xm-snow);
+  border-radius: 0 0 50% 50%;
+  box-shadow: 8px -4px var(--xm-snow);
+}
+.xm-snowfall-btn__drift::after { left: 85%; height: 8px; }
+
 .xm-snowfall-btn:hover .xm-snowfall-btn__drift,
 .xm-snowfall-btn:focus-visible .xm-snowfall-btn__drift {
-  opacity: 1;
   transform: scaleY(1);
   /* Settles over a few seconds, starting once the first flakes land. */
-  transition: transform 3s cubic-bezier(.3, .1, .3, 1) 700ms, opacity 900ms ease 700ms;
+  transition: transform 3s cubic-bezier(.3, .1, .3, 1) 700ms;
 }
 
 /* --- The snowfall ------------------------------------------------------- */
@@ -190,8 +216,8 @@
 .xm-gift-btn *::after { box-sizing: border-box; }
 
 .xm-gift-btn {
-  --xm-paper:    #c8102e;
-  --xm-paper-2:  #86081d;
+  --xm-paper:    #e01a36;
+  --xm-paper-2:  #970c25;
   --xm-ribbon:   #f2c14e;
   --xm-ribbon-2: #b8862b;
   --xm-tag:      #fbf3e2;
@@ -291,8 +317,8 @@
 .xm-gift-btn__bow {
   position: absolute;
   left: 50%; bottom: 100%;
-  width: 44px; height: 26px;
-  margin: 0 0 -6px -22px;
+  width: 66px; height: 39px;
+  margin: 0 0 -10px -33px;
   overflow: visible;
 }
 
@@ -300,7 +326,7 @@
 .xm-gift-btn__tail {
   fill: var(--xm-ribbon);
   stroke: var(--xm-ribbon-2);
-  stroke-width: 1.2;
+  stroke-width: 0.75;
   stroke-linejoin: round;
   transform-box: view-box;
   transform-origin: 22px 17px;
@@ -470,8 +496,8 @@
   padding-bottom: 1.15rem;
   overflow: hidden;
   border-radius: 50%;
-  background: radial-gradient(circle at 34% 28%,
-    color-mix(in srgb, var(--xm-glass) 60%, #fff) 0%,
+  background: radial-gradient(circle at 30% 19%,
+    color-mix(in srgb, var(--xm-glass) 75%, #fff) 0%,
     var(--xm-glass) 32%,
     var(--xm-glass-2) 100%);
   box-shadow:
@@ -515,8 +541,8 @@
 /* The fixed window reflection. */
 .xm-bauble-btn__gleam {
   position: absolute;
-  left: 18%; top: 13%;
-  width: 28%; height: 15%;
+  left: 16%; top: 12%;
+  width: 24%; height: 12%;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0));
   transform: rotate(-32deg);
@@ -962,6 +988,8 @@
   --xm-accent: #5fb4f0;
 
   display: inline-grid;
+  width: min(17rem, 100%);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   color: inherit;
   font: inherit;
@@ -984,7 +1012,7 @@
 .xm-frost-input__input {
   display: block;
   width: 100%;
-  min-width: 15rem;
+  min-width: 0;
   padding: 0.75rem 0.95rem;
   border: 1px solid color-mix(in srgb, var(--xm-frost) 45%, currentColor 25%);
   border-radius: 10px;
@@ -994,7 +1022,7 @@
   transition: border-color 260ms ease, background 600ms ease, box-shadow 260ms ease;
 }
 
-.xm-frost-input__input::placeholder { color: inherit; opacity: 0.5; }
+.xm-frost-input__input::placeholder { color: inherit; opacity: 0.75; }
 
 .xm-frost-input__input:hover {
   border-color: color-mix(in srgb, var(--xm-accent) 70%, currentColor);
@@ -1126,6 +1154,8 @@
   --xm-glint:    #fff4c2;
 
   display: inline-grid;
+  width: min(17rem, 100%);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   color: inherit;
   font: inherit;
@@ -1150,7 +1180,7 @@
 .xm-tinsel-input__input {
   display: block;
   width: 100%;
-  min-width: 15rem;
+  min-width: 0;
   padding: 0.7rem 0.2rem 0.55rem;
   border: 0;
   border-bottom: 2px solid color-mix(in srgb, currentColor 45%, transparent);
@@ -1161,7 +1191,7 @@
   transition: border-color 260ms ease;
 }
 
-.xm-tinsel-input__input::placeholder { color: inherit; opacity: 0.45; }
+.xm-tinsel-input__input::placeholder { color: inherit; opacity: 0.75; }
 .xm-tinsel-input__input:hover { border-color: color-mix(in srgb, var(--xm-tinsel) 70%, currentColor); }
 
 .xm-tinsel-input__input:focus-visible {
@@ -1329,6 +1359,8 @@
   --xm-ember: #e8902a;
 
   display: inline-grid;
+  width: min(18rem, 100%);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   color: inherit;
   font: inherit;
@@ -1352,7 +1384,7 @@
   z-index: 2;
   display: block;
   width: 100%;
-  min-width: 17rem;
+  min-width: 0;
   padding: 0.8rem 1.1rem 0.8rem 3.1rem;
   border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
   border-radius: 999px;
@@ -1362,7 +1394,7 @@
   transition: border-color 300ms ease, box-shadow 300ms ease;
 }
 
-.xm-star-search__input::placeholder { color: inherit; opacity: 0.45; }
+.xm-star-search__input::placeholder { color: inherit; opacity: 0.75; }
 .xm-star-search__input::-webkit-search-cancel-button { filter: invert(0.5); }
 
 .xm-star-search__input:hover { border-color: color-mix(in srgb, var(--xm-gold) 60%, currentColor); }
@@ -1513,6 +1545,8 @@
   --xm-accent:  #1f7a4d;
 
   display: inline-grid;
+  width: min(18rem, 100%);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   color: inherit;
   font: inherit;
@@ -1533,7 +1567,7 @@
 .xm-gingerbread-pass__input {
   display: block;
   width: 100%;
-  min-width: 17rem;
+  min-width: 0;
   padding: 0.75rem 3.2rem 0.75rem 0.95rem;
   border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
   border-radius: 10px;
@@ -1544,7 +1578,7 @@
   transition: border-color 220ms ease, box-shadow 220ms ease;
 }
 
-.xm-gingerbread-pass__input::placeholder { color: inherit; opacity: 0.45; letter-spacing: 0; }
+.xm-gingerbread-pass__input::placeholder { color: inherit; opacity: 0.75; letter-spacing: 0; }
 
 .xm-gingerbread-pass__input:hover { border-color: color-mix(in srgb, var(--xm-dough) 70%, currentColor); }
 
@@ -3610,6 +3644,8 @@
   --xm-brass:  #f2c14e;
 
   display: inline-grid;
+  width: min(19rem, 100%);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   color: inherit;
   font: inherit;
@@ -3625,7 +3661,7 @@
 .xm-stocking-select__hearth {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 3.2rem;
+  grid-template-columns: minmax(0, 1fr) 3.2rem;
   align-items: start;
   padding-top: 14px;           /* room for the mantel shelf */
 }
@@ -3691,7 +3727,7 @@
   z-index: 1;
   display: block;
   width: 100%;
-  min-width: 15rem;
+  min-width: 0;
   padding: 0.95rem 2.5rem 0.85rem 1rem;
   border: 0;
   border-radius: 0 0 12px 12px;
@@ -3790,6 +3826,9 @@
   --xm-holly:   #1f7a4d;
 
   display: inline-grid;
+  width: min(21rem, 100%);
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   color: inherit;
   font: inherit;
@@ -3825,7 +3864,7 @@
 .xm-gift-tag-select__list {
   display: block;
   width: 100%;
-  min-width: 19rem;
+  min-width: 0;
   padding: 0;
   border: 0;
   border-radius: 8px;
@@ -3863,8 +3902,8 @@
     /* paper fibres */
     repeating-linear-gradient(100deg, rgba(0, 0, 0, 0.04) 0 1px, transparent 1px 5px),
     linear-gradient(180deg, var(--xm-kraft), var(--xm-kraft-2));
-  /* The back of the tag: the name shows through faintly. */
-  color: color-mix(in srgb, var(--xm-ink) 62%, transparent);
+  /* The back of the tag: the name shows through in italics. */
+  color: color-mix(in srgb, var(--xm-ink) 95%, transparent);
   font-style: italic;
   transform-origin: 0 50%;
   transition: background 240ms ease, color 240ms ease, transform 240ms ease;
@@ -3889,6 +3928,14 @@
   font-style: normal;
   font-weight: 700;
   animation: xm-gift-tag-select-flip 560ms cubic-bezier(.3, 1.4, .5, 1);
+}
+
+@container (max-width: 18rem) {
+  .xm-gift-tag-select__list option {
+    padding-right: 0.25rem;
+    font-size: 0.875rem;
+    white-space: normal;
+  }
 }
 
 @keyframes xm-gift-tag-select-flip {
@@ -3936,6 +3983,8 @@
   --xm-recess: #2a160c;
 
   display: inline-block;
+  min-width: 0;
+  max-width: 100%;
   margin: 0;
   padding: 0.8rem 0.95rem 1rem;
   border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
@@ -3957,7 +4006,7 @@
 
 .xm-advent__grid {
   display: grid;
-  grid-template-columns: repeat(6, 2.4rem);
+  grid-template-columns: repeat(6, minmax(1.5rem, 2.4rem));
   /* The legend is wider than six doors; centring the doors also leaves room
      for an open door to swing out on the left without crossing the frame. */
   justify-content: center;
@@ -4229,6 +4278,8 @@
   --xm-sky:   #0a1628;
 
   display: inline-grid;
+  width: min(19rem, 100%);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   color: inherit;
   font: inherit;
@@ -4244,7 +4295,7 @@
 .xm-snowfall__window {
   position: relative;
   display: block;
-  width: 19rem;
+  width: 100%;
   padding: 3.4rem 0.85rem 0.85rem;
   overflow: hidden;
   border-radius: 14px;
@@ -4635,6 +4686,8 @@
   --xm-mint:   #2fa66a;
 
   display: inline-grid;
+  width: min(19rem, 100%);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
   color: inherit;
   font: inherit;
@@ -4651,7 +4704,7 @@
 .xm-candy-cane__rail {
   position: relative;
   display: block;
-  width: 19rem;
+  width: 100%;
   padding: 30px 0 8px 30px;
 }
 
@@ -4796,6 +4849,8 @@
   --xm-pencil: #f2c14e;
 
   display: inline-grid;
+  width: min(22rem, 100%);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   color: inherit;
   font: inherit;
@@ -4811,8 +4866,7 @@
 .xm-wish-list__sheet {
   position: relative;
   display: block;
-  width: 22rem;
-  max-width: 100%;
+  width: 100%;
   padding: 0.7rem 0.6rem 0.9rem 0;
   border-radius: 3px;
   background:
@@ -4892,7 +4946,7 @@
   resize: vertical;
 }
 
-.xm-wish-list__input::placeholder { color: var(--xm-ink); opacity: 0.5; }
+.xm-wish-list__input::placeholder { color: var(--xm-ink); opacity: 0.75; }
 
 .xm-wish-list__input:focus { outline: none; }
 
@@ -4993,6 +5047,8 @@
   --xm-lamp:   #ffd27a;
 
   display: inline-grid;
+  width: min(22rem, 100%);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   color: inherit;
   font: inherit;
@@ -5010,8 +5066,7 @@
 .xm-frost-window__frame {
   display: grid;
   gap: 8px;
-  width: 22rem;
-  max-width: 100%;
+  width: 100%;
   padding: 8px;
   border-radius: 10px;
   background: linear-gradient(160deg, var(--xm-frame), var(--xm-frame-2));
@@ -5134,7 +5189,7 @@
   transition: box-shadow 220ms ease;
 }
 
-.xm-frost-window__input::placeholder { color: var(--xm-ink); opacity: 0.55; font-style: italic; }
+.xm-frost-window__input::placeholder { color: var(--xm-ink); opacity: 0.75; font-style: italic; }
 
 .xm-frost-window__input:focus { outline: none; }
 
@@ -5182,6 +5237,8 @@
   --xm-rim:    #f2c14e;
 
   display: grid;
+  width: min(20rem, 100%);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.45rem;
   color: inherit;
   font: inherit;
@@ -5203,8 +5260,7 @@
 .xm-cane-progress__cane {
   display: flex;
   align-items: flex-end;
-  width: 20rem;
-  max-width: 100%;
+  width: 100%;
 }
 
 /* --- The crook ----------------------------------------------------------- */
@@ -5611,8 +5667,8 @@
 .xm-snowflake__arm {
   transform-box: view-box;
   transform-origin: 0 0;
-  opacity: 0;
-  animation: xm-snowflake-grow 4.2s ease-out infinite;
+  /* The first keyframe hides delayed arms. With animations off the whole flake remains. */
+  animation: xm-snowflake-grow 4.2s ease-out infinite backwards;
 }
 
 /* One arm at a time, clockwise. */
@@ -6027,8 +6083,10 @@
   --xm-ribbon:  #f2c14e;
 
   position: relative;
-  display: inline-block;
-  padding-bottom: 6rem;          /* room for the toast to arrive in */
+  display: inline-grid;
+  width: min(20rem, 100%);
+  justify-items: center;
+  gap: 1.5rem;
   color: inherit;
   font: inherit;
 }
@@ -6049,7 +6107,7 @@
   border-radius: 999px;
   /* Nudged toward the text colour, so the label clears 4.5:1 on dark and
      light pages alike. */
-  color: color-mix(in srgb, var(--xm-edge) 75%, currentColor);
+  color: color-mix(in srgb, var(--xm-edge) 55%, currentColor);
   font-weight: 600;
   cursor: pointer;
   transition: background 200ms ease, box-shadow 200ms ease;
@@ -6075,26 +6133,23 @@
 /* --- The toast ----------------------------------------------------------- */
 
 .xm-gift-toast__toast {
-  position: absolute;
-  left: 0; bottom: 0;
+  position: relative;
   display: flex;
   align-items: center;
-  width: max-content;
-  max-width: 20rem;
+  width: 100%;
   padding: 0.9rem 2.4rem 0.9rem 1rem;
   border: 1px solid color-mix(in srgb, var(--xm-ribbon) 45%, transparent);
-  border-left: 3px solid var(--xm-ribbon);
   border-radius: 12px;
   background: var(--xm-card);
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
   color: var(--xm-ink);
-  opacity: 0;
-  transform: translateY(-70px) scale(0.4);
+  visibility: hidden;
   transform-origin: 50% 100%;
   pointer-events: none;
 }
 
 .xm-gift-toast__switch:checked ~ .xm-gift-toast__toast {
+  visibility: visible;
   pointer-events: auto;
   animation: xm-gift-toast-arrive 1.5s cubic-bezier(.3, .8, .3, 1) forwards;
 }
@@ -6118,9 +6173,13 @@
 
 .xm-gift-toast__wrap {
   position: absolute;
-  inset: -1px -1px -1px -3px;    /* over the border too */
+  inset: -1px;    /* cover the border too */
   pointer-events: none;
 }
+
+/* When animation is disabled the paper should already be off the message. */
+.xm-gift-toast__flap,
+.xm-gift-toast__bow { opacity: 0; }
 
 /* Two halves of paper meeting at the ribbon, each hinged on its outer
    edge, so the present opens like a card being unfolded. */
@@ -6166,13 +6225,13 @@
 
 /* After the second shake: the bow pops off and the paper folds open. */
 .xm-gift-toast__switch:checked ~ .xm-gift-toast__toast .xm-gift-toast__flap--l {
-  animation: xm-gift-toast-open-l 520ms cubic-bezier(.5, 0, .3, 1) 1.25s forwards;
+  animation: xm-gift-toast-open-l 520ms cubic-bezier(.5, 0, .3, 1) 1.25s both;
 }
 .xm-gift-toast__switch:checked ~ .xm-gift-toast__toast .xm-gift-toast__flap--r {
-  animation: xm-gift-toast-open-r 520ms cubic-bezier(.5, 0, .3, 1) 1.25s forwards;
+  animation: xm-gift-toast-open-r 520ms cubic-bezier(.5, 0, .3, 1) 1.25s both;
 }
 .xm-gift-toast__switch:checked ~ .xm-gift-toast__toast .xm-gift-toast__bow {
-  animation: xm-gift-toast-bow 480ms ease-out 1.15s forwards;
+  animation: xm-gift-toast-bow 480ms ease-out 1.15s both;
 }
 
 @keyframes xm-gift-toast-open-l {
@@ -6279,7 +6338,7 @@
   background: transparent;
   /* Nudged toward the text colour, so the label clears 4.5:1 on dark and
      light pages alike. */
-  color: color-mix(in srgb, var(--xm-accent) 75%, currentColor);
+  color: color-mix(in srgb, var(--xm-accent) 55%, currentColor);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -6297,7 +6356,7 @@
    text sits in the round part's widest band. */
 .xm-snow-globe__dialog {
   position: fixed;
-  overflow: hidden;
+  overflow: auto;
   width: min(26rem, calc(100vw - 2rem));
   max-height: calc(100vh - 2rem);
   padding: 0;
@@ -6928,6 +6987,7 @@
   --xm-blue:   #6cc4ff;
 
   display: flex;
+  width: min(19rem, 100%);
   align-items: flex-start;
   gap: 0.4rem;
   color: inherit;
@@ -6939,7 +6999,8 @@
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 0.35rem;
+  flex: 1;
+  gap: 0.25rem;
   margin: 0;
   padding: 12px 0.3rem 16px;       /* room for the sockets above and the sag below */
   list-style: none;
@@ -6955,7 +7016,7 @@
 }
 
 /* Each bulb hangs a little lower towards the middle of the sag. */
-.xm-lights-pager__wire > li { transform: translateY(var(--xm-sag, 0)) rotate(var(--xm-tilt, 0)); }
+.xm-lights-pager__wire > li { flex: 1; transform: translateY(var(--xm-sag, 0)) rotate(var(--xm-tilt, 0)); }
 .xm-lights-pager__wire > li:nth-child(1) { --xm-sag: 5px;  --xm-tilt: 10deg; }
 .xm-lights-pager__wire > li:nth-child(2) { --xm-sag: 10px; --xm-tilt: 5deg; }
 .xm-lights-pager__wire > li:nth-child(3) { --xm-sag: 13px; --xm-tilt: 1deg; }
@@ -6971,10 +7032,10 @@
   position: relative;
   display: grid;
   place-items: center;
-  min-width: 2.1rem;
+  min-width: 1.5rem;
   height: 2.6rem;
   margin-top: 0;
-  padding: 0.2rem 0.35rem 0;
+  padding: 0.2rem 0.1rem 0;
   border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
   background: color-mix(in srgb, currentColor 10%, transparent);
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--xm-glow) 55%, transparent);
@@ -7056,7 +7117,7 @@
 .xm-lights-pager__gap {
   display: inline-grid;
   place-items: center;
-  min-width: 1.4rem;
+  width: 100%;
   height: 2.6rem;
   opacity: 0.5;
 }
@@ -7066,7 +7127,7 @@
 .xm-lights-pager__step {
   display: grid;
   place-items: center;
-  min-width: 2rem;
+  min-width: 1.75rem;
   height: 2rem;
   border: 2px solid color-mix(in srgb, var(--xm-wire) 70%, currentColor);
   border-radius: 8px;
@@ -7129,7 +7190,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem 1.7rem;
+  gap: 0.35rem 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -7141,7 +7202,7 @@
   --xm-age: 0;
 
   position: relative;
-  opacity: calc(1 - var(--xm-age) * 0.2);
+  opacity: calc(1 - var(--xm-age) * 0.09);
   transition: opacity 200ms ease;
 }
 
@@ -7149,7 +7210,9 @@
 .xm-tracks__crumb:nth-last-child(3) { --xm-age: 2; }
 .xm-tracks__crumb:nth-last-child(n + 4) { --xm-age: 3; }
 
-.xm-tracks__crumb:hover { opacity: 1; }
+.xm-tracks__crumb + .xm-tracks__crumb { padding-left: 1.7rem; }
+.xm-tracks__crumb:hover,
+.xm-tracks__crumb:focus-within { opacity: 1; }
 
 .xm-tracks__crumb a {
   display: inline-grid;
@@ -7176,7 +7239,7 @@
 
   content: "";
   position: absolute;
-  left: -1.45rem; top: 50%;
+  left: 0.15rem; top: 50%;
   width: 1.2rem; height: 1rem;
   margin-top: -0.5rem;
   background:
@@ -7195,7 +7258,7 @@
 .xm-tracks__crumb + .xm-tracks__crumb::after {
   content: "";
   position: absolute;
-  left: -1.45rem; top: 50%;
+  left: 0.15rem; top: 50%;
   width: 1.2rem; height: 1rem;
   margin-top: -0.5rem;
   background:
@@ -7247,12 +7310,13 @@
   --xm-roll:        #b5651d;
   --xm-ink:         #3b2414;
   --xm-star:        #f2c14e;
-  --xm-nice:        #1f7a4d;
-  --xm-maybe:       #9a6410;
+  --xm-nice:        #14633e;
+  --xm-maybe:       #744407;
   --xm-coal:        #b0102b;
 
   position: relative;
   width: 30rem;
+  container-type: inline-size;
   max-width: 100%;
   padding: 0.9rem 0;
   color: inherit;
@@ -7403,6 +7467,21 @@
   font-size: 0.76rem;
   font-weight: 600;
 }
+/* Leave room for the verdict column when the scroll sits in a narrow card. */
+@container (max-width: 22rem) {
+  .xm-nice-list__table thead th,
+  .xm-nice-list__table tbody :is(th, td) {
+    padding-inline: 0.25rem;
+    overflow-wrap: break-word;
+  }
+  .xm-nice-list__table thead th:first-child,
+  .xm-nice-list__table tbody th { padding-left: 1.55rem; }
+  .xm-nice-list__table tbody th::before { left: 0.3rem; }
+  .xm-nice-list__table tbody th::after { left: 0.1rem; }
+  .xm-nice-list__caption { padding-inline: 0.75rem; text-align: center; }
+  .xm-nice-list__state { padding-inline: 0.3rem; gap: 0.2rem; border-radius: 0.5rem; }
+}
+
 .xm-nice-list__state::before {
   content: "";
   width: 6px; height: 6px;
@@ -7497,7 +7576,7 @@
   color: inherit;
   font: inherit;
 }
-.xm-festive__row input[type="text"]::placeholder { color: inherit; opacity: 0.55; }
+.xm-festive__row input[type="text"]::placeholder { color: inherit; opacity: 0.75; }
 
 .xm-festive__progress { width: 100%; height: 0.8rem; }
 

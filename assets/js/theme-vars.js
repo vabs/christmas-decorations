@@ -56,6 +56,7 @@ export function bakeVars(css, edits) {
 /* Modern features worth warning about, detected in the snippet itself rather
    than recorded by hand — a note nobody has to remember to update. */
 const FEATURES = [
+  { label: 'container queries', test: /@container\b/, why: 'Adjusts the layout to the space available to the control.' },
   { label: ':has()',        test: /:has\(/,                     why: 'Parent selector. Chrome 105, Safari 15.4, Firefox 121.' },
   { label: 'color-mix()',   test: /color-mix\(/,                why: 'Colour blending. Chrome 111, Safari 16.2, Firefox 113.' },
   { label: ':user-invalid', test: /:user-invalid/,              why: 'Validity after interaction. Chrome 119, Safari 16.5, Firefox 88.' },

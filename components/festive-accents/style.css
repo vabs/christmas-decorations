@@ -59,7 +59,7 @@
   color: inherit;
   font: inherit;
 }
-.xm-festive__row input[type="text"]::placeholder { color: inherit; opacity: 0.55; }
+.xm-festive__row input[type="text"]::placeholder { color: inherit; opacity: 0.75; }
 
 .xm-festive__progress { width: 100%; height: 0.8rem; }
 

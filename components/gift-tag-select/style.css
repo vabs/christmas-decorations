@@ -17,6 +17,9 @@
   --xm-holly:   #1f7a4d;
 
   display: inline-grid;
+  width: min(21rem, 100%);
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   color: inherit;
   font: inherit;
@@ -52,7 +55,7 @@
 .xm-gift-tag-select__list {
   display: block;
   width: 100%;
-  min-width: 19rem;
+  min-width: 0;
   padding: 0;
   border: 0;
   border-radius: 8px;
@@ -90,8 +93,8 @@
     /* paper fibres */
     repeating-linear-gradient(100deg, rgba(0, 0, 0, 0.04) 0 1px, transparent 1px 5px),
     linear-gradient(180deg, var(--xm-kraft), var(--xm-kraft-2));
-  /* The back of the tag: the name shows through faintly. */
-  color: color-mix(in srgb, var(--xm-ink) 62%, transparent);
+  /* The back of the tag: the name shows through in italics. */
+  color: color-mix(in srgb, var(--xm-ink) 95%, transparent);
   font-style: italic;
   transform-origin: 0 50%;
   transition: background 240ms ease, color 240ms ease, transform 240ms ease;
@@ -116,6 +119,14 @@
   font-style: normal;
   font-weight: 700;
   animation: xm-gift-tag-select-flip 560ms cubic-bezier(.3, 1.4, .5, 1);
+}
+
+@container (max-width: 18rem) {
+  .xm-gift-tag-select__list option {
+    padding-right: 0.25rem;
+    font-size: 0.875rem;
+    white-space: normal;
+  }
 }
 
 @keyframes xm-gift-tag-select-flip {

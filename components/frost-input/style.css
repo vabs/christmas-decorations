@@ -12,6 +12,8 @@
   --xm-accent: #5fb4f0;
 
   display: inline-grid;
+  width: min(17rem, 100%);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   color: inherit;
   font: inherit;
@@ -34,7 +36,7 @@
 .xm-frost-input__input {
   display: block;
   width: 100%;
-  min-width: 15rem;
+  min-width: 0;
   padding: 0.75rem 0.95rem;
   border: 1px solid color-mix(in srgb, var(--xm-frost) 45%, currentColor 25%);
   border-radius: 10px;
@@ -44,7 +46,7 @@
   transition: border-color 260ms ease, background 600ms ease, box-shadow 260ms ease;
 }
 
-.xm-frost-input__input::placeholder { color: inherit; opacity: 0.5; }
+.xm-frost-input__input::placeholder { color: inherit; opacity: 0.75; }
 
 .xm-frost-input__input:hover {
   border-color: color-mix(in srgb, var(--xm-accent) 70%, currentColor);

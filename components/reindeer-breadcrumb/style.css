@@ -22,7 +22,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem 1.7rem;
+  gap: 0.35rem 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -34,7 +34,7 @@
   --xm-age: 0;
 
   position: relative;
-  opacity: calc(1 - var(--xm-age) * 0.2);
+  opacity: calc(1 - var(--xm-age) * 0.09);
   transition: opacity 200ms ease;
 }
 
@@ -42,7 +42,9 @@
 .xm-tracks__crumb:nth-last-child(3) { --xm-age: 2; }
 .xm-tracks__crumb:nth-last-child(n + 4) { --xm-age: 3; }
 
-.xm-tracks__crumb:hover { opacity: 1; }
+.xm-tracks__crumb + .xm-tracks__crumb { padding-left: 1.7rem; }
+.xm-tracks__crumb:hover,
+.xm-tracks__crumb:focus-within { opacity: 1; }
 
 .xm-tracks__crumb a {
   display: inline-grid;
@@ -69,7 +71,7 @@
 
   content: "";
   position: absolute;
-  left: -1.45rem; top: 50%;
+  left: 0.15rem; top: 50%;
   width: 1.2rem; height: 1rem;
   margin-top: -0.5rem;
   background:
@@ -88,7 +90,7 @@
 .xm-tracks__crumb + .xm-tracks__crumb::after {
   content: "";
   position: absolute;
-  left: -1.45rem; top: 50%;
+  left: 0.15rem; top: 50%;
   width: 1.2rem; height: 1rem;
   margin-top: -0.5rem;
   background:

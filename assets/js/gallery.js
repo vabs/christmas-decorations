@@ -27,7 +27,16 @@ function cardMarkup(c) {
   return `
     <article class="card card--offscreen" id="${c.slug}" data-slug="${c.slug}"
              data-category="${c.category}" data-needs-js="${c.needsJs}">
-      <div class="stage stage--loading" data-stage>Loading demo…</div>
+      <div class="preview">
+        <div class="stage stage--loading" data-stage>Loading demo…</div>
+        <button type="button" class="preview__switch" aria-label="Light background for ${c.name}"
+                aria-pressed="false" title="Preview on a light background">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+            <path class="moon" d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/>
+          </svg>
+        </button>
+      </div>
 
       <div class="card__body">
         <div class="card__head">
@@ -35,17 +44,25 @@ function cardMarkup(c) {
           <span class="card__runtime">${c.needsJs ? 'Needs JavaScript' : 'CSS only'}</span>
         </div>
         <p class="card__blurb">${blurb}</p>
-        <p class="card__uses" data-uses hidden></p>
         <div class="vars" data-vars hidden></div>
         <div class="card__actions">
-          <button class="btn btn--primary" type="button" data-copy="all">Copy snippet</button>
-          <button class="btn" type="button" data-code-open aria-haspopup="dialog">View code</button>
+          <button class="btn btn--primary" type="button" data-copy="all" disabled>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg>
+            <span>Copy snippet</span>
+          </button>
+          <button class="btn" type="button" data-code-open aria-haspopup="dialog" disabled>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
+            View code
+          </button>
         </div>
       </div>
 
       <dialog class="source" aria-labelledby="${sourceId}-title">
         <div class="source__head">
-          <h2 class="source__title" id="${sourceId}-title">${c.name}</h2>
+          <div>
+            <h2 class="source__title" id="${sourceId}-title">${c.name}</h2>
+            <p class="card__uses" data-uses hidden></p>
+          </div>
           <button class="btn btn--text" type="button" data-code-close>Close</button>
         </div>
         <div class="code__bar">
@@ -87,8 +104,22 @@ function render() {
       <button class="btn" type="button" data-clear-filters>Clear search and filters</button>
     </div>`;
 
+  const icons = {
+    all: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    buttons: 'M10 10l11 4-5 2-2 5zM4 4l2 2m4-4v3m-8 5h3m9-4 2-2M4 16l2-2',
+    inputs: 'M7 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2m10 0h2a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 3h6m-3 0v18m-3 0h6',
+    selection: 'M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10M8 11l4 4 9-10',
+    dropdowns: 'M3 5h18v14H3zM8 10l4 4 4-4',
+    ranges: 'M3 7h4m4 0h10M3 17h10m4 0h4M7 4h4v6H7zM13 14h4v6h-4z',
+    textareas: 'M3 5h18M3 10h13M3 15h18M3 20h10',
+    progress: 'M12 3a9 9 0 1 1-9 9M3.5 9l.5-1m2-2 1-1m2-1 1-.5',
+    feedback: 'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 9h8m-8 4h5',
+    layout: 'M3 4h18v16H3zM3 9h18M9 9v11',
+    flourishes: 'M10 4q0 9 8 9-8 0-8 9 0-9-8-9 8 0 8-9ZM19 2v6m-3-3h6',
+  };
   const chip = (id, name, count, pressed) =>
     `<button class="chip" type="button" data-filter="${id}" aria-pressed="${pressed}">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[id] || icons.all}"/></svg>
       <span>${name}</span><span class="chip__count">${count}</span>
     </button>`;
 
@@ -114,6 +145,8 @@ async function fetchText(url) {
 async function loadCard(card) {
   if (card.dataset.loaded) return;
   card.dataset.loaded = 'pending';
+  const stage = card.querySelector('[data-stage]');
+  stage.textContent = 'Loading demo…';
 
   const slug = card.dataset.slug;
   const needsJs = card.dataset.needsJs === 'true';
@@ -136,7 +169,6 @@ async function loadCard(card) {
     }
 
     // 2. Markup.
-    const stage = card.querySelector('[data-stage]');
     stage.classList.remove('stage--loading');
     stage.innerHTML = html;
 
@@ -161,12 +193,13 @@ async function loadCard(card) {
     buildFeatureNotes(card, css, html);
 
     card.dataset.loaded = 'done';
+    card.querySelectorAll('.card__actions button').forEach((btn) => { btn.disabled = false; });
   } catch (err) {
-    card.dataset.loaded = '';
-    const stage = card.querySelector('[data-stage]');
+    console.error(`Could not load ${slug}`, err);
+    card.dataset.loaded = 'error';
     stage.classList.remove('stage--loading');
-    stage.innerHTML = `<p class="stage__error">Couldn’t load this demo (${err.message}).
-      <span>Serve the folder over http://, because fetch() doesn’t work from file://.</span></p>`;
+    stage.innerHTML = `<p class="stage__error">Couldn’t load this demo.
+      <button type="button" class="btn" data-retry>Try again</button></p>`;
   }
 }
 
@@ -200,7 +233,8 @@ function buildFeatureNotes(card, css, html) {
    ========================================================================== */
 
 const hexProbe = document.createElement('span');
-hexProbe.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+// Read the original CSS colour even when the browser overrides text colours.
+hexProbe.style.cssText = 'position:fixed;opacity:0;pointer-events:none;forced-color-adjust:none';
 document.body.append(hexProbe);
 
 function buildVarEditor(card, css) {
@@ -214,7 +248,7 @@ function buildVarEditor(card, css) {
   panel.innerHTML =
     `<span class="vars__label">Colours</span>` +
     editable.map((v) => `
-      <label class="vars__swatch" title="${v.name}: ${v.value}">
+      <label class="vars__swatch">
         <input type="color" data-var="${v.name}" value="${toHex(v.value, hexProbe)}">
         <span class="vars__name">${v.name.replace(/^--xm-/, '')}</span>
       </label>`).join('') +
@@ -249,6 +283,7 @@ function resetVars(card) {
     const match = original.vars.find((v) => v.name === input.dataset.var);
     if (match) input.value = toHex(match.value, hexProbe);
   }
+  card.querySelector('[data-var]').focus({ preventScroll: true });
 }
 
 /* ==========================================================================
@@ -334,15 +369,16 @@ function announceCopy(message, error = false) {
 }
 
 function copyText(text, btn, label, what) {
+  const caption = btn.querySelector('span') || btn;
   const done = () => {
     const original = label;
-    btn.textContent = 'Copied';
+    caption.textContent = 'Copied';
     btn.dataset.copied = 'true';
     btn.dataset.copyFailed = 'false';
     announceCopy(`Copied ${what} to the clipboard.`);
     clearTimeout(btn._t);
     btn._t = setTimeout(() => {
-      btn.textContent = original;
+      caption.textContent = original;
       btn.dataset.copied = 'false';
       btn.dataset.copyFailed = 'false';
     }, 1400);
@@ -350,13 +386,13 @@ function copyText(text, btn, label, what) {
 
   const failed = () => {
     const original = label;
-    btn.textContent = 'Copy failed';
+    caption.textContent = 'Copy failed';
     btn.dataset.copied = 'false';
     btn.dataset.copyFailed = 'true';
     announceCopy('Copy failed. Open the code and select it manually.', true);
     clearTimeout(btn._t);
     btn._t = setTimeout(() => {
-      btn.textContent = original;
+      caption.textContent = original;
       btn.dataset.copyFailed = 'false';
     }, 2200);
   };
@@ -392,6 +428,9 @@ function bundle(src, name) {
 }
 
 gallery.addEventListener('click', (e) => {
+  // Placeholder links shouldn't send someone trying a demo back to the masthead.
+  if (e.target.closest('[data-stage] a[href="#"]')) e.preventDefault();
+
   if (e.target.closest('[data-clear-filters]')) {
     clearFilters();
     return;
@@ -402,9 +441,22 @@ gallery.addEventListener('click', (e) => {
 
   const dialog = card.querySelector('.source');
 
+  const toggle = e.target.closest('.preview__switch');
+  if (toggle) {
+    const light = toggle.closest('.preview').classList.toggle('preview--light');
+    toggle.setAttribute('aria-pressed', String(light));
+    toggle.title = light ? 'Preview on a dark background' : 'Preview on a light background';
+    return;
+  }
+
+  if (e.target.closest('[data-retry]')) {
+    delete card.dataset.loaded;
+    loadCard(card);
+    return;
+  }
+
   if (e.target.closest('[data-code-open]')) {
-    // Opening before the source has loaded would show empty panels.
-    loadCard(card).then(() => dialog.showModal());
+    dialog.showModal();
     return;
   }
 
@@ -470,7 +522,7 @@ gallery.addEventListener('input', (e) => {
 let activeFilter = 'all';
 let cssOnly = false;
 
-function applyFilters() {
+function applyFilters({ initial = false } = {}) {
   const q = searchEl.value.trim().toLowerCase();
   let visible = 0;
 
@@ -497,6 +549,11 @@ function applyFilters() {
   countEl.textContent = visible === COMPONENTS.length
     ? `Showing all ${plural(visible)}`
     : `Showing ${visible} of ${plural(COMPONENTS.length)}`;
+
+  // The sidebar stays in reach far down the page. Show the first result on a change.
+  if (!initial && gallery.getBoundingClientRect().top < 0) {
+    gallery.scrollIntoView({ behavior: 'instant', block: 'start' });
+  }
 }
 
 const plural = (n) => `${n} ${n === 1 ? 'control' : 'controls'}`;
@@ -515,6 +572,7 @@ function clearFilters() {
   cssOnly = false;
   cssOnlyBtn.setAttribute('aria-pressed', 'false');
   setCategory('all');
+  chipsEl.scrollLeft = 0;
   applyFilters();
   searchEl.focus();
 }
@@ -529,10 +587,13 @@ chipsEl.addEventListener('click', (e) => {
   const chip = e.target.closest('.chip');
   if (!chip) return;
   setCategory(chip.dataset.filter);
+  if (chipsEl.scrollWidth > chipsEl.clientWidth) {
+    chip.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
   applyFilters();
 });
 
-searchEl.addEventListener('input', applyFilters);
+searchEl.addEventListener('input', () => applyFilters());
 
 /* Motion toggle ---------------------------------------------------------- */
 
@@ -556,7 +617,7 @@ motionBtn.addEventListener('click', () => {
 
 render();
 document.querySelectorAll('.card').forEach((card) => observer.observe(card));
-applyFilters();
+applyFilters({ initial: true });
 
 addEventListener('scroll', sweep, { passive: true });
 addEventListener('resize', sweep, { passive: true });

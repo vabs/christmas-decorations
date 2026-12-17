@@ -32,7 +32,7 @@
   background: transparent;
   /* Nudged toward the text colour, so the label clears 4.5:1 on dark and
      light pages alike. */
-  color: color-mix(in srgb, var(--xm-accent) 75%, currentColor);
+  color: color-mix(in srgb, var(--xm-accent) 55%, currentColor);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -50,7 +50,7 @@
    text sits in the round part's widest band. */
 .xm-snow-globe__dialog {
   position: fixed;
-  overflow: hidden;
+  overflow: auto;
   width: min(26rem, calc(100vw - 2rem));
   max-height: calc(100vh - 2rem);
   padding: 0;

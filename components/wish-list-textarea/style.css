@@ -20,6 +20,8 @@
   --xm-pencil: #f2c14e;
 
   display: inline-grid;
+  width: min(22rem, 100%);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   color: inherit;
   font: inherit;
@@ -35,8 +37,7 @@
 .xm-wish-list__sheet {
   position: relative;
   display: block;
-  width: 22rem;
-  max-width: 100%;
+  width: 100%;
   padding: 0.7rem 0.6rem 0.9rem 0;
   border-radius: 3px;
   background:
@@ -116,7 +117,7 @@
   resize: vertical;
 }
 
-.xm-wish-list__input::placeholder { color: var(--xm-ink); opacity: 0.5; }
+.xm-wish-list__input::placeholder { color: var(--xm-ink); opacity: 0.75; }
 
 .xm-wish-list__input:focus { outline: none; }
 

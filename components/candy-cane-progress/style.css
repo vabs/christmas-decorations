@@ -19,6 +19,8 @@
   --xm-rim:    #f2c14e;
 
   display: grid;
+  width: min(20rem, 100%);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.45rem;
   color: inherit;
   font: inherit;
@@ -40,8 +42,7 @@
 .xm-cane-progress__cane {
   display: flex;
   align-items: flex-end;
-  width: 20rem;
-  max-width: 100%;
+  width: 100%;
 }
 
 /* --- The crook ----------------------------------------------------------- */

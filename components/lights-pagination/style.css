@@ -18,6 +18,7 @@
   --xm-blue:   #6cc4ff;
 
   display: flex;
+  width: min(19rem, 100%);
   align-items: flex-start;
   gap: 0.4rem;
   color: inherit;
@@ -29,7 +30,8 @@
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 0.35rem;
+  flex: 1;
+  gap: 0.25rem;
   margin: 0;
   padding: 12px 0.3rem 16px;       /* room for the sockets above and the sag below */
   list-style: none;
@@ -45,7 +47,7 @@
 }
 
 /* Each bulb hangs a little lower towards the middle of the sag. */
-.xm-lights-pager__wire > li { transform: translateY(var(--xm-sag, 0)) rotate(var(--xm-tilt, 0)); }
+.xm-lights-pager__wire > li { flex: 1; transform: translateY(var(--xm-sag, 0)) rotate(var(--xm-tilt, 0)); }
 .xm-lights-pager__wire > li:nth-child(1) { --xm-sag: 5px;  --xm-tilt: 10deg; }
 .xm-lights-pager__wire > li:nth-child(2) { --xm-sag: 10px; --xm-tilt: 5deg; }
 .xm-lights-pager__wire > li:nth-child(3) { --xm-sag: 13px; --xm-tilt: 1deg; }
@@ -61,10 +63,10 @@
   position: relative;
   display: grid;
   place-items: center;
-  min-width: 2.1rem;
+  min-width: 1.5rem;
   height: 2.6rem;
   margin-top: 0;
-  padding: 0.2rem 0.35rem 0;
+  padding: 0.2rem 0.1rem 0;
   border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
   background: color-mix(in srgb, currentColor 10%, transparent);
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--xm-glow) 55%, transparent);
@@ -146,7 +148,7 @@
 .xm-lights-pager__gap {
   display: inline-grid;
   place-items: center;
-  min-width: 1.4rem;
+  width: 100%;
   height: 2.6rem;
   opacity: 0.5;
 }
@@ -156,7 +158,7 @@
 .xm-lights-pager__step {
   display: grid;
   place-items: center;
-  min-width: 2rem;
+  min-width: 1.75rem;
   height: 2rem;
   border: 2px solid color-mix(in srgb, var(--xm-wire) 70%, currentColor);
   border-radius: 8px;

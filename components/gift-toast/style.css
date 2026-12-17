@@ -20,8 +20,10 @@
   --xm-ribbon:  #f2c14e;
 
   position: relative;
-  display: inline-block;
-  padding-bottom: 6rem;          /* room for the toast to arrive in */
+  display: inline-grid;
+  width: min(20rem, 100%);
+  justify-items: center;
+  gap: 1.5rem;
   color: inherit;
   font: inherit;
 }
@@ -42,7 +44,7 @@
   border-radius: 999px;
   /* Nudged toward the text colour, so the label clears 4.5:1 on dark and
      light pages alike. */
-  color: color-mix(in srgb, var(--xm-edge) 75%, currentColor);
+  color: color-mix(in srgb, var(--xm-edge) 55%, currentColor);
   font-weight: 600;
   cursor: pointer;
   transition: background 200ms ease, box-shadow 200ms ease;
@@ -68,26 +70,23 @@
 /* --- The toast ----------------------------------------------------------- */
 
 .xm-gift-toast__toast {
-  position: absolute;
-  left: 0; bottom: 0;
+  position: relative;
   display: flex;
   align-items: center;
-  width: max-content;
-  max-width: 20rem;
+  width: 100%;
   padding: 0.9rem 2.4rem 0.9rem 1rem;
   border: 1px solid color-mix(in srgb, var(--xm-ribbon) 45%, transparent);
-  border-left: 3px solid var(--xm-ribbon);
   border-radius: 12px;
   background: var(--xm-card);
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
   color: var(--xm-ink);
-  opacity: 0;
-  transform: translateY(-70px) scale(0.4);
+  visibility: hidden;
   transform-origin: 50% 100%;
   pointer-events: none;
 }
 
 .xm-gift-toast__switch:checked ~ .xm-gift-toast__toast {
+  visibility: visible;
   pointer-events: auto;
   animation: xm-gift-toast-arrive 1.5s cubic-bezier(.3, .8, .3, 1) forwards;
 }
@@ -111,9 +110,13 @@
 
 .xm-gift-toast__wrap {
   position: absolute;
-  inset: -1px -1px -1px -3px;    /* over the border too */
+  inset: -1px;    /* cover the border too */
   pointer-events: none;
 }
+
+/* When animation is disabled the paper should already be off the message. */
+.xm-gift-toast__flap,
+.xm-gift-toast__bow { opacity: 0; }
 
 /* Two halves of paper meeting at the ribbon, each hinged on its outer
    edge, so the present opens like a card being unfolded. */
@@ -159,13 +162,13 @@
 
 /* After the second shake: the bow pops off and the paper folds open. */
 .xm-gift-toast__switch:checked ~ .xm-gift-toast__toast .xm-gift-toast__flap--l {
-  animation: xm-gift-toast-open-l 520ms cubic-bezier(.5, 0, .3, 1) 1.25s forwards;
+  animation: xm-gift-toast-open-l 520ms cubic-bezier(.5, 0, .3, 1) 1.25s both;
 }
 .xm-gift-toast__switch:checked ~ .xm-gift-toast__toast .xm-gift-toast__flap--r {
-  animation: xm-gift-toast-open-r 520ms cubic-bezier(.5, 0, .3, 1) 1.25s forwards;
+  animation: xm-gift-toast-open-r 520ms cubic-bezier(.5, 0, .3, 1) 1.25s both;
 }
 .xm-gift-toast__switch:checked ~ .xm-gift-toast__toast .xm-gift-toast__bow {
-  animation: xm-gift-toast-bow 480ms ease-out 1.15s forwards;
+  animation: xm-gift-toast-bow 480ms ease-out 1.15s both;
 }
 
 @keyframes xm-gift-toast-open-l {

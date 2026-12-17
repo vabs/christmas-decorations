@@ -16,12 +16,13 @@
   --xm-roll:        #b5651d;
   --xm-ink:         #3b2414;
   --xm-star:        #f2c14e;
-  --xm-nice:        #1f7a4d;
-  --xm-maybe:       #9a6410;
+  --xm-nice:        #14633e;
+  --xm-maybe:       #744407;
   --xm-coal:        #b0102b;
 
   position: relative;
   width: 30rem;
+  container-type: inline-size;
   max-width: 100%;
   padding: 0.9rem 0;
   color: inherit;
@@ -172,6 +173,21 @@
   font-size: 0.76rem;
   font-weight: 600;
 }
+/* Leave room for the verdict column when the scroll sits in a narrow card. */
+@container (max-width: 22rem) {
+  .xm-nice-list__table thead th,
+  .xm-nice-list__table tbody :is(th, td) {
+    padding-inline: 0.25rem;
+    overflow-wrap: break-word;
+  }
+  .xm-nice-list__table thead th:first-child,
+  .xm-nice-list__table tbody th { padding-left: 1.55rem; }
+  .xm-nice-list__table tbody th::before { left: 0.3rem; }
+  .xm-nice-list__table tbody th::after { left: 0.1rem; }
+  .xm-nice-list__caption { padding-inline: 0.75rem; text-align: center; }
+  .xm-nice-list__state { padding-inline: 0.3rem; gap: 0.2rem; border-radius: 0.5rem; }
+}
+
 .xm-nice-list__state::before {
   content: "";
   width: 6px; height: 6px;

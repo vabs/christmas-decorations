@@ -13,6 +13,8 @@
   --xm-glint:    #fff4c2;
 
   display: inline-grid;
+  width: min(17rem, 100%);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   color: inherit;
   font: inherit;
@@ -37,7 +39,7 @@
 .xm-tinsel-input__input {
   display: block;
   width: 100%;
-  min-width: 15rem;
+  min-width: 0;
   padding: 0.7rem 0.2rem 0.55rem;
   border: 0;
   border-bottom: 2px solid color-mix(in srgb, currentColor 45%, transparent);
@@ -48,7 +50,7 @@
   transition: border-color 260ms ease;
 }
 
-.xm-tinsel-input__input::placeholder { color: inherit; opacity: 0.45; }
+.xm-tinsel-input__input::placeholder { color: inherit; opacity: 0.75; }
 .xm-tinsel-input__input:hover { border-color: color-mix(in srgb, var(--xm-tinsel) 70%, currentColor); }
 
 .xm-tinsel-input__input:focus-visible {

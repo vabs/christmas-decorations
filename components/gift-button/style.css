@@ -8,8 +8,8 @@
 .xm-gift-btn *::after { box-sizing: border-box; }
 
 .xm-gift-btn {
-  --xm-paper:    #c8102e;
-  --xm-paper-2:  #86081d;
+  --xm-paper:    #e01a36;
+  --xm-paper-2:  #970c25;
   --xm-ribbon:   #f2c14e;
   --xm-ribbon-2: #b8862b;
   --xm-tag:      #fbf3e2;
@@ -109,8 +109,8 @@
 .xm-gift-btn__bow {
   position: absolute;
   left: 50%; bottom: 100%;
-  width: 44px; height: 26px;
-  margin: 0 0 -6px -22px;
+  width: 66px; height: 39px;
+  margin: 0 0 -10px -33px;
   overflow: visible;
 }
 
@@ -118,7 +118,7 @@
 .xm-gift-btn__tail {
   fill: var(--xm-ribbon);
   stroke: var(--xm-ribbon-2);
-  stroke-width: 1.2;
+  stroke-width: 0.75;
   stroke-linejoin: round;
   transform-box: view-box;
   transform-origin: 22px 17px;

@@ -12,6 +12,8 @@
   --xm-ember: #e8902a;
 
   display: inline-grid;
+  width: min(18rem, 100%);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   color: inherit;
   font: inherit;
@@ -35,7 +37,7 @@
   z-index: 2;
   display: block;
   width: 100%;
-  min-width: 17rem;
+  min-width: 0;
   padding: 0.8rem 1.1rem 0.8rem 3.1rem;
   border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
   border-radius: 999px;
@@ -45,7 +47,7 @@
   transition: border-color 300ms ease, box-shadow 300ms ease;
 }
 
-.xm-star-search__input::placeholder { color: inherit; opacity: 0.45; }
+.xm-star-search__input::placeholder { color: inherit; opacity: 0.75; }
 .xm-star-search__input::-webkit-search-cancel-button { filter: invert(0.5); }
 
 .xm-star-search__input:hover { border-color: color-mix(in srgb, var(--xm-gold) 60%, currentColor); }

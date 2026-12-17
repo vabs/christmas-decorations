@@ -24,6 +24,8 @@
   --xm-lamp:   #ffd27a;
 
   display: inline-grid;
+  width: min(22rem, 100%);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   color: inherit;
   font: inherit;
@@ -41,8 +43,7 @@
 .xm-frost-window__frame {
   display: grid;
   gap: 8px;
-  width: 22rem;
-  max-width: 100%;
+  width: 100%;
   padding: 8px;
   border-radius: 10px;
   background: linear-gradient(160deg, var(--xm-frame), var(--xm-frame-2));
@@ -165,7 +166,7 @@
   transition: box-shadow 220ms ease;
 }
 
-.xm-frost-window__input::placeholder { color: var(--xm-ink); opacity: 0.55; font-style: italic; }
+.xm-frost-window__input::placeholder { color: var(--xm-ink); opacity: 0.75; font-style: italic; }
 
 .xm-frost-window__input:focus { outline: none; }
 

@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "components/snowfall-button/style.css"
+        ],
+        "createdAt": "2026-12-17T02:44:47.068Z",
+        "reason": "The navy inset shades the bottom of the snow-covered push button inside its full ice border."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "components/gift-toast/style.css"
+        ],
+        "createdAt": "2026-12-17T02:44:47.093Z",
+        "reason": "Two mirrored inset shadows form the central gold ribbon and separate as the paper unwraps."
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "components/snow-globe-modal/style.css"
+        ],
+        "createdAt": "2026-12-17T02:44:47.118Z",
+        "reason": "The curved translucent border on the shine element draws the reflection in the snow globe glass."
+      }
+    ]
+  }
+}

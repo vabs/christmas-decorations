@@ -8,18 +8,19 @@
 .xm-snowfall-btn *::after { box-sizing: border-box; }
 
 .xm-snowfall-btn {
-  --xm-night:     #15395a;
-  --xm-night-2:   #0b1d30;
+  --xm-night:     #286393;
+  --xm-night-2:   #113459;
   --xm-ice:       #9fd3ff;
   --xm-snow:      #f4f8ff;
   --xm-snow-rim:  rgba(64, 112, 160, 0.6);
 
   position: relative;
   isolation: isolate;
-  padding: 0.95rem 2.2rem;
+  padding: 1rem 1.85rem 0.9rem;
   border: 2px solid var(--xm-ice);
   border-radius: 14px;
   background: linear-gradient(180deg, var(--xm-night), var(--xm-night-2));
+  box-shadow: inset 0 -3px 0 #06172b55, 0 6px 16px #05173133;
   color: var(--xm-snow);
   font: inherit;
   font-weight: 700;
@@ -42,16 +43,31 @@
 
 .xm-snowfall-btn:active { transform: translateY(0) scale(0.98); }
 
-.xm-snowfall-btn__text { position: relative; z-index: 3; }
+.xm-snowfall-btn__text {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.xm-snowfall-btn__crystal {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
 
 /* --- The drift ----------------------------------------------------------
    A lumpy cap of snow sitting on the top edge. It grows slowly while the
-   snow falls, and melts away quickly when the pointer leaves. */
+   snow falls, then melts back to a thin layer. */
 
 .xm-snowfall-btn__drift {
   position: absolute;
-  left: 7px; right: 7px; top: -8px;
-  height: 11px;
+  left: 2px; right: 2px; top: -12px;
+  height: 16px;
   z-index: 2;
   border-radius: 6px 6px 3px 3px;
   background:
@@ -62,19 +78,29 @@
     linear-gradient(var(--xm-snow), var(--xm-snow)) bottom / 100% 45% no-repeat;
   /* A cool blue rim, so white snow still reads on a white page. */
   filter: drop-shadow(0 -1px 0 var(--xm-snow-rim)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
-  opacity: 0;
-  transform: scaleY(0);
+  transform: scaleY(0.58);
   transform-origin: 50% 100%;
-  transition: transform 500ms ease-in, opacity 400ms ease 120ms;
+  transition: transform 500ms ease-in;
   pointer-events: none;
 }
 
+.xm-snowfall-btn__drift::before,
+.xm-snowfall-btn__drift::after {
+  content: "";
+  position: absolute;
+  top: 90%; left: 11%;
+  width: 6px; height: 10px;
+  background: var(--xm-snow);
+  border-radius: 0 0 50% 50%;
+  box-shadow: 8px -4px var(--xm-snow);
+}
+.xm-snowfall-btn__drift::after { left: 85%; height: 8px; }
+
 .xm-snowfall-btn:hover .xm-snowfall-btn__drift,
 .xm-snowfall-btn:focus-visible .xm-snowfall-btn__drift {
-  opacity: 1;
   transform: scaleY(1);
   /* Settles over a few seconds, starting once the first flakes land. */
-  transition: transform 3s cubic-bezier(.3, .1, .3, 1) 700ms, opacity 900ms ease 700ms;
+  transition: transform 3s cubic-bezier(.3, .1, .3, 1) 700ms;
 }
 
 /* --- The snowfall ------------------------------------------------------- */

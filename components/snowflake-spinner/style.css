@@ -60,8 +60,8 @@
 .xm-snowflake__arm {
   transform-box: view-box;
   transform-origin: 0 0;
-  opacity: 0;
-  animation: xm-snowflake-grow 4.2s ease-out infinite;
+  /* The first keyframe hides delayed arms. With animations off the whole flake remains. */
+  animation: xm-snowflake-grow 4.2s ease-out infinite backwards;
 }
 
 /* One arm at a time, clockwise. */

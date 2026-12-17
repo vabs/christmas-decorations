@@ -4,16 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Christmas UI — preview harness</title>
+<link rel="icon" href="assets/tree.svg" type="image/svg+xml">
 <style>
   /* Deliberately minimal. Nothing here styles a component: this page exists to
      prove each snippet stands on its own with only its own CSS loaded. */
   body { margin: 0; font-family: system-ui, sans-serif; }
   .bar { padding: 12px 20px; background: #222; color: #ddd; font-size: 13px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
-  .bar a { color: #ff6b6b; }
-  .name { padding: 10px 20px 0; font: 600 13px/1.4 ui-monospace, monospace; color: #888; background: #eee; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; }
+  .bar a { color: #ff9393; }
+  .name { padding: 10px 20px; font: 600 13px/1.4 ui-monospace, monospace; color: #505864; background: #eee; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .panel { padding: 48px 32px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center; min-height: 150px; }
-  .panel > * { zoom: 1.6; }
+  .panel > * { width: 100%; min-width: 0; zoom: 1.6; }
+  @media (max-width: 76rem) { .panel > * { zoom: 1; } }
+  @media (max-width: 48rem) {
+    .pair { grid-template-columns: minmax(0, 1fr); }
+    .panel { padding: 40px 20px; }
+  }
   .dark  { background: #0b1420; color: #eef4ff; }
   .light { background: #f7f3ea; color: #1d2a22; }
   .err   { color: #c1121f; font: 13px ui-monospace, monospace; }
